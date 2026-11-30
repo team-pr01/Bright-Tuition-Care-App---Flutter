@@ -95,215 +95,250 @@ class _JobCardState extends ConsumerState<JobBottomSheet> {
                 ),
               ],
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              spacing: AppSpacing.md,
+            child: Column(
               children: [
-                if (variant != JobCardVariant.postedJob)
-                  Expanded(
-                    child: AppButton(
-                      label: "Direction",
-                      onPressed: () async {
-                        final url = job.locationDirection;
-
-                        if (url == null || url.isEmpty) {
-                          debugPrint("URL is empty");
-                          return;
-                        }
-
-                        final uri = Uri.parse(url);
-
-                        try {
-                          await launchUrl(
-                            uri,
-                            mode: LaunchMode.externalApplication,
-                          );
-                        } catch (e) {
-                          debugPrint("Launch failed: $e");
-                        }
-                      },
-                      variant: AppButtonVariant.outlineGray,
-                      height: 40,
-                      width: 120,
-                    ),
-                  ),
                 if (variant != JobCardVariant.postedJob &&
                     job.status != "confirmed" &&
-                    application?.status != "rejected" &&
-                    application?.status != "confirmed" &&
-                    application?.status != "appointed") ...[
-                  Expanded(
-                    child: AppButton(
-                      showShimmer: !isApplied,
-                      label: isApplied ? "Undo Apply" : "Apply",
-                      loading: _isWithdrawing,
-                      iconPosition: isApplied
-                          ? AppButtonIconPosition.left
-                          : AppButtonIconPosition.right,
-                      onPressed: _isWithdrawing
-                          ? null
-                          : () async {
-                              final user = ref.read(authProvider).user;
+                    application?.status == "appointed") ...[
+                  AppButton(
+                    label: "Call Guardian/Student",
+                    onPressed: () async {
+                      launchUrl(Uri.parse("tel:${job.guardianPhoneNumber}"));
+                    },
+                    variant: AppButtonVariant.primary,
+                    height: 40,
+                    icon: Icons.call,
+                  ),
 
-                              if (user == null) {
-                                await showDialog<void>(
-                                  context: context,
-                                  builder: (dialogContext) {
-                                    return SigninToApp(
-                                      onSignIn: () async {
-                                        Navigator.pop(dialogContext);
+                  const SizedBox(height: 12),
+                ],
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  spacing: AppSpacing.md,
+                  children: [
+                    if (variant != JobCardVariant.postedJob)
+                      Expanded(
+                        child: AppButton(
+                          label: "Direction",
+                          onPressed: () async {
+                            final url = job.locationDirection;
 
-                                        await Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (_) => const LoginScreen(
-                                              role: "tutor",
-                                            ),
-                                          ),
+                            if (url == null || url.isEmpty) {
+                              debugPrint("URL is empty");
+                              return;
+                            }
+
+                            final uri = Uri.parse(url);
+
+                            try {
+                              await launchUrl(
+                                uri,
+                                mode: LaunchMode.externalApplication,
+                              );
+                            } catch (e) {
+                              debugPrint("Launch failed: $e");
+                            }
+                          },
+                          variant: AppButtonVariant.outlineGray,
+                          height: 40,
+                          width: 120,
+                        ),
+                      ),
+                    if (variant != JobCardVariant.postedJob &&
+                        job.status != "confirmed" &&
+                        application?.status != "rejected" &&
+                        application?.status != "confirmed" &&
+                        application?.status != "appointed") ...[
+                      Expanded(
+                        child: AppButton(
+                          showShimmer: !isApplied,
+                          label: isApplied ? "Undo Apply" : "Apply",
+                          loading: _isWithdrawing,
+                          iconPosition: isApplied
+                              ? AppButtonIconPosition.left
+                              : AppButtonIconPosition.right,
+                          onPressed: _isWithdrawing
+                              ? null
+                              : () async {
+                                  final user = ref.read(authProvider).user;
+
+                                  if (user == null) {
+                                    await showDialog<void>(
+                                      context: context,
+                                      builder: (dialogContext) {
+                                        return SigninToApp(
+                                          onSignIn: () async {
+                                            Navigator.pop(dialogContext);
+
+                                            await Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    const LoginScreen(
+                                                      role: "tutor",
+                                                    ),
+                                              ),
+                                            );
+                                          },
                                         );
                                       },
-                                    );
-                                  },
-                                );
-                                return;
-                              }
-
-                              try {
-                                if (isApplied) {
-                                  final application = job.applications
-                                      ?.where((app) => app.userId == user.id)
-                                      .cast<AppliedModel?>()
-                                      .firstOrNull;
-
-                                  if (application == null) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text("Application not found"),
-                                      ),
                                     );
                                     return;
                                   }
 
-                                  setState(() => _isWithdrawing = true);
+                                  try {
+                                    if (isApplied) {
+                                      final application = job.applications
+                                          ?.where(
+                                            (app) => app.userId == user.id,
+                                          )
+                                          .cast<AppliedModel?>()
+                                          .firstOrNull;
 
-                                  final success = await ref
-                                      .read(jobsProvider.notifier)
-                                      .withdrawApplication(
-                                        applicationId:
-                                            application.applicationId!,
-                                      );
+                                      if (application == null) {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              "Application not found",
+                                            ),
+                                          ),
+                                        );
+                                        return;
+                                      }
 
-                                  if (success) {
-                                    ref
-                                        .read(appliedJobsProvider.notifier)
-                                        .withdraw(job.id);
+                                      setState(() => _isWithdrawing = true);
 
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text("Withdraw successful"),
-                                      ),
-                                    );
-
-                                    setState(() => _isWithdrawing = false);
-                                  } else {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text("Withdraw failed"),
-                                      ),
-                                    );
-                                  }
-                                } else {
-                                  await showApplyConfirmation(
-                                    context: context,
-                                    onApply: (dialogContext) async {
                                       final success = await ref
                                           .read(jobsProvider.notifier)
-                                          .applyJob(
-                                            jobId: job.id!,
-                                            userId: user.id,
+                                          .withdrawApplication(
+                                            applicationId:
+                                                application.applicationId!,
                                           );
 
                                       if (success) {
                                         ref
                                             .read(appliedJobsProvider.notifier)
-                                            .apply(job.id);
-
-                                        Navigator.pop(dialogContext);
+                                            .withdraw(job.id);
 
                                         ScaffoldMessenger.of(
                                           context,
                                         ).showSnackBar(
                                           const SnackBar(
                                             content: Text(
-                                              "Applied successfully",
+                                              "Withdraw successful",
                                             ),
                                           ),
                                         );
 
-                                        Navigator.push(
+                                        setState(() => _isWithdrawing = false);
+                                      } else {
+                                        ScaffoldMessenger.of(
                                           context,
-                                          MaterialPageRoute(
-                                            builder: (_) => MyApplicationPage(
-                                              changeTab: changeTab,
-                                            ),
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text("Withdraw failed"),
                                           ),
                                         );
                                       }
-                                    },
-                                  );
-                                }
-                              } catch (e) {
-                                print("❌ ERROR: $e");
+                                    } else {
+                                      await showApplyConfirmation(
+                                        context: context,
+                                        onApply: (dialogContext) async {
+                                          final success = await ref
+                                              .read(jobsProvider.notifier)
+                                              .applyJob(
+                                                jobId: job.id!,
+                                                userId: user.id,
+                                              );
 
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text("Something went wrong"),
-                                  ),
-                                );
-                              }
-                            },
-                      variant: AppButtonVariant.primary,
-                      height: 40,
-                      width: 160,
-                      icon: isApplied ? Icons.undo : Icons.arrow_forward,
-                    ),
-                  ),
-                ],
-                if (variant == JobCardVariant.postedJob)
-                  Expanded(
-                    child: AppButton(
-                      label: "Edit Job",
-                      onPressed: () {
-                        ref.read(postJobProvider.notifier).setEditData({
-                          "_id": job.id,
-                          "tuitionType": job.tuitionType,
-                          "category": job.category,
-                          "curriculum": job.curriculum,
-                          "class": job.classes,
-                          "subjects": job.subjects,
-                          "tutoringDays": job.tutoringDays,
-                          "tutoringTime": job.tutoringTime,
-                          "salary": job.salary,
-                          "studentGender": job.studentGender,
-                          "preferredTutorGender": job.preferredTutorGender,
-                          "numberOfStudents": job.numberOfStudents,
-                          "studentsInstituteName": job.instituteName,
-                          "otherRequirements": job.otherRequirements,
-                          "city": job.city,
-                          "area": job.area,
-                          "address": job.address,
-                        });
+                                          if (success) {
+                                            ref
+                                                .read(
+                                                  appliedJobsProvider.notifier,
+                                                )
+                                                .apply(job.id);
 
-                        Navigator.pop(context);
+                                            Navigator.pop(dialogContext);
 
-                        changeTab(1);
-                      },
-                      variant: AppButtonVariant.primary,
-                      height: 40,
-                      width: 160,
-                      icon: Icons.edit,
-                    ),
-                  ),
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              const SnackBar(
+                                                content: Text(
+                                                  "Applied successfully",
+                                                ),
+                                              ),
+                                            );
+
+                                            Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    MyApplicationPage(
+                                                      changeTab: changeTab,
+                                                    ),
+                                              ),
+                                            );
+                                          }
+                                        },
+                                      );
+                                    }
+                                  } catch (e) {
+                                    print("❌ ERROR: $e");
+
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text("Something went wrong"),
+                                      ),
+                                    );
+                                  }
+                                },
+                          variant: AppButtonVariant.primary,
+                          height: 40,
+                          width: 160,
+                          icon: isApplied ? Icons.undo : Icons.arrow_forward,
+                        ),
+                      ),
+                    ],
+                    if (variant == JobCardVariant.postedJob)
+                      Expanded(
+                        child: AppButton(
+                          label: "Edit Job",
+                          onPressed: () {
+                            ref.read(postJobProvider.notifier).setEditData({
+                              "_id": job.id,
+                              "tuitionType": job.tuitionType,
+                              "category": job.category,
+                              "curriculum": job.curriculum,
+                              "class": job.classes,
+                              "subjects": job.subjects,
+                              "tutoringDays": job.tutoringDays,
+                              "tutoringTime": job.tutoringTime,
+                              "salary": job.salary,
+                              "studentGender": job.studentGender,
+                              "preferredTutorGender": job.preferredTutorGender,
+                              "numberOfStudents": job.numberOfStudents,
+                              "studentsInstituteName": job.instituteName,
+                              "otherRequirements": job.otherRequirements,
+                              "city": job.city,
+                              "area": job.area,
+                              "address": job.address,
+                            });
+
+                            Navigator.pop(context);
+
+                            changeTab(1);
+                          },
+                          variant: AppButtonVariant.primary,
+                          height: 40,
+                          width: 160,
+                          icon: Icons.edit,
+                        ),
+                      ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -558,6 +593,18 @@ class _JobCardState extends ConsumerState<JobBottomSheet> {
                             value: safe(job.otherRequirements!.trim()),
                           )
                         : const SizedBox.shrink(),
+
+                    if (variant != JobCardVariant.postedJob &&
+                        job.status != "confirmed" &&
+                        application?.status != "rejected" &&
+                        application?.status != "confirmed" &&
+                        application?.status != "appointed") ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        "NOTE: You will be shortlisted if your profile strongly aligns with the job criteria.",
+                        style: TextStyle(color: AppColors.primary01),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -615,7 +662,9 @@ class _JobCardState extends ConsumerState<JobBottomSheet> {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            "WhatsApp",
+                            application?.status == "appointed"
+                                ? "Give Us Feedback"
+                                : "WhatsApp",
                             style: TextStyle(color: Colors.white, fontSize: 12),
                           ),
                         ],

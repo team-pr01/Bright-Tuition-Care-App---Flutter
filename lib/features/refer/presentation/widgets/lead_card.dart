@@ -77,7 +77,7 @@ class _LeadCardState extends State<LeadCard> {
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
-                            "#${widget.lead.leadId}",
+                            "Id: ${widget.lead.leadId}",
                             style: AppTextStyles.labelSmall.copyWith(
                               color: AppColors.primary01,
                               fontWeight: FontWeight.w700,
@@ -284,7 +284,7 @@ class _LeadCardState extends State<LeadCard> {
         widget.lead.paymentAccountNumber != null;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -334,13 +334,33 @@ class _LeadCardState extends State<LeadCard> {
                     ),
                   )
                 else
-                  AppButton(
-                    onPressed: widget.onPayment,
-                    icon: Icons.add_circle_outline,
-                    label: "Add Payment Method",
-                    variant: AppButtonVariant.text,
-                    width: 206,
+                  InkWell(
+                    onTap: widget.onPayment,
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.add_circle_outline,
+                          color: AppColors.primary01,
+                          size: 16,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          "Add Payment Method",
+                          style: TextStyle(
+                            color: AppColors.primary01,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+
+                // AppButton(
+                //   onPressed: widget.onPayment,
+                //   icon: Icons.add_circle_outline,
+                //   label: "Add Payment Method",
+                //   variant: AppButtonVariant.text,
+                //   width: 206,
               ],
             ),
           ),
@@ -355,6 +375,9 @@ class _LeadCardState extends State<LeadCard> {
 
     switch (widget.lead.status.toLowerCase()) {
       case "accepted":
+        bg = AppColors.primary03;
+        text = AppColors.primary01;
+        break;
       case "confirmed":
         bg = const Color(0xffE8F7EF);
         text = const Color(0xff1F9254);
@@ -365,9 +388,13 @@ class _LeadCardState extends State<LeadCard> {
         text = const Color(0xffF59E0B);
         break;
 
-      case "rejected":
+      case "canceled":
         bg = const Color(0xffFDECEC);
         text = const Color(0xffDC2626);
+        break;
+      case "paid":
+        bg = const Color(0xffE8F7EF);
+        text = const Color(0xff1F9254);
         break;
 
       default:

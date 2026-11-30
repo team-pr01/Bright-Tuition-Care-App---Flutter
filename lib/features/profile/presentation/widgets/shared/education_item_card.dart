@@ -90,7 +90,7 @@ class EducationItemCard extends StatelessWidget {
           Wrap(
             children: [
               ProfileInfoRow(label: "Level", value: education.level),
-              ProfileInfoRow(label: "Degree", value: education.degree),
+              // ProfileInfoRow(label: "Degree", value: education.degree),
               ProfileInfoRow(label: "Institute", value: education.institute),
               ProfileInfoRow(label: "Curriculum", value: education.curriculum),
 
