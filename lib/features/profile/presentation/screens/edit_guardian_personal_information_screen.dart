@@ -693,7 +693,7 @@ class _EditGuardianPersonalInformationScreenState
                     width: double.infinity,
                     child: AppButton(
                       label: _saving ? "Saving..." : "Save Changes",
-                      variant: AppButtonVariant.gradient,
+                      variant:AppButtonVariant.primary,
                       height: 48,
                       onPressed: _saving ? null : _save,
                     ),

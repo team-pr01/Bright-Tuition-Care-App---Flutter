@@ -97,7 +97,7 @@ class AppButton extends StatelessWidget {
     Widget button;
 
     /// ✅ GRADIENT BUTTON
-    if (variant == AppButtonVariant.gradient) {
+    if (variant ==AppButtonVariant.primary) {
       button = Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(

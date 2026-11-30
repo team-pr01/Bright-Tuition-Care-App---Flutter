@@ -1374,7 +1374,7 @@ class _SearchableDropdownState extends State<_SearchableDropdown> {
                   width: double.infinity,
                   child: AppButton(
                     label: "Apply",
-                    variant: AppButtonVariant.gradient,
+                    variant:AppButtonVariant.primary,
                     onPressed: () {
                       widget.onMultiChanged?.call(tempSelected);
 

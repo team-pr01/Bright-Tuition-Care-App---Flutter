@@ -406,7 +406,7 @@ class _FilterSidebarState extends ConsumerState<FilterSidebar> {
                 Expanded(
                   child: AppButton(
                     label: "Apply",
-                    variant: AppButtonVariant.gradient,
+                    variant:AppButtonVariant.primary,
                     onPressed: _apply,
                   ),
                 ),

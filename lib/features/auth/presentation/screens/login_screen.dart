@@ -245,7 +245,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               // =================================================
               AppButton(
                 label: "Sign In",
-                variant: AppButtonVariant.gradient,
+                variant:AppButtonVariant.primary,
                 loading: authState.loading,
                 onPressed: authState.loading ? null : _login,
               ),

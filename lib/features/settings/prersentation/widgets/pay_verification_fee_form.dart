@@ -127,7 +127,7 @@ class PayVerificationFeeForm extends StatelessWidget {
 
             icon: Icons.currency_exchange,
 
-            variant: AppButtonVariant.gradient,
+            variant:AppButtonVariant.primary,
 
             onPressed: invoice == null ? null : onPay,
           ),

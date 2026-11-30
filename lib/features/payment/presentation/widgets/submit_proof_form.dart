@@ -276,7 +276,7 @@ class _SubmitProofFormState extends ConsumerState<SubmitProofForm> {
                       }
                     },
 
-              variant: AppButtonVariant.gradient,
+              variant:AppButtonVariant.primary,
 
               height: 48,
             ),

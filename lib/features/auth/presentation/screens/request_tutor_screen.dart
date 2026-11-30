@@ -214,7 +214,7 @@ class _RequestTutorScreenState extends State<RequestTutorScreen> {
               // ==================================================
               AppButton(
                 label: "Submit",
-                variant: AppButtonVariant.gradient,
+                variant:AppButtonVariant.primary,
                 loading: _isLoading,
                 onPressed: _isLoading ? null : _submitRequest,
               ),

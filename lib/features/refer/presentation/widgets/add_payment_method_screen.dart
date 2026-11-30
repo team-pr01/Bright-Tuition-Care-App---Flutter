@@ -145,7 +145,7 @@ class _AddPaymentMethodScreenState
 
                 AppButton(
                   label: "Save Payment Details",
-                  variant: AppButtonVariant.gradient,
+                  variant:AppButtonVariant.primary,
                   loading: state.isLoading,
                   onPressed: state.isLoading ? null : _submit,
                 ),

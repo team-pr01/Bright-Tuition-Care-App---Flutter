@@ -116,7 +116,7 @@ class ReferralScreen extends ConsumerWidget {
                       Expanded(
                         child: AppButton(
                           label: "Add Lead",
-                          variant: AppButtonVariant.gradient,
+                          variant:AppButtonVariant.primary,
                           onPressed: () async {
                             final result = await Navigator.push<bool>(
                               context,

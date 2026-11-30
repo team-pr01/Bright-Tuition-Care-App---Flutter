@@ -1,3 +1,4 @@
+
 import 'package:btcclient/core/config/theme.dart';
 import 'package:btcclient/core/utils/get_cout.dart';
 import 'package:btcclient/core/widgets/button/app_button.dart';
@@ -17,9 +18,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:btcclient/core/services/navigation_service.dart';
-import 'package:btcclient/features/jobs/presentation/enums/job_card_variant.dart';
-import 'package:btcclient/features/jobs/presentation/provider/job_provider.dart';
 import 'package:btcclient/features/jobs/presentation/widgets/job_bottom_sheet.dart';
+import 'package:btcclient/core/widgets/scroll/scroll_to_top.dart';
 import 'dart:async';
 
 class JobsPage extends ConsumerStatefulWidget {
@@ -282,79 +282,81 @@ class _JobsPageState extends ConsumerState<JobsPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           /// 📊 COUNT + FILTER
-          if(isTutor || isGuest)...[
-          Row(
-            children: [
-              Expanded(
-                child: state.isLoading
-                    ? const Align(
-                        alignment: Alignment.centerLeft,
-                        child: ShimmerWrapper(
-                          child: SkeletonBox(
-                            width:
-                                140, // Adjust width based on your text length
-                            height: 30,
-                            borderRadius: BorderRadius.all(Radius.circular(6)),
+          if (isTutor || isGuest) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: state.isLoading
+                      ? const Align(
+                          alignment: Alignment.centerLeft,
+                          child: ShimmerWrapper(
+                            child: SkeletonBox(
+                              width: 140,
+                              height: 30,
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(6)),
+                            ),
+                          ),
+                        )
+                      : Text(
+                          getCountText(
+                            (isTutor || isGuest)
+                                ? (state.meta?.liveJobs ?? 0)
+                                : (state.meta?.counts.liveJobs ?? 0),
+                          ),
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall!
+                              .copyWith(
+                                color: AppColors.neutrals02,
+                                fontWeight: FontWeight.w600,
+                                height: 1.5,
+                              ),
+                        ),
+                ),
+                if (isTutor || isGuest) ...[
+                  /// Clear Filters
+                  Row(
+                    children: [
+                      if (hasFilters) ...[
+                        Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: AppButton(
+                            iconOnly: true,
+                            icon: Icons.filter_alt_off_rounded,
+                            variant: AppButtonVariant.outline,
+                            width: 42,
+                            height: 32,
+                            onPressed: () async {
+                              ref
+                                  .read(selectedJobFilterProvider.notifier)
+                                  .state = JobFilter(status: "live");
+
+                              await ref
+                                  .read(jobsProvider.notifier)
+                                  .applyFilter(JobFilter(status: "live"));
+                            },
                           ),
                         ),
-                      )
-                    : Text(
-                        getCountText(
-                          (isTutor || isGuest)
-                              ? (state.meta?.liveJobs ?? 0)
-                              : (state.meta?.counts.liveJobs ?? 0),
-                        ),
-                        style: Theme.of(context).textTheme.headlineSmall!
-                            .copyWith(
-                              color: AppColors.neutrals02,
-                              fontWeight: FontWeight.w600,
-                              height: 1.5,
-                            ),
+                        const SizedBox(width: 6),
+                      ],
+                      AppButton(
+                        label: "Filters",
+                        onPressed: () => openFilter(context),
+                        variant: AppButtonVariant.outline,
+                        height: 32,
+                        width: 100,
+                        icon: Icons.tune,
                       ),
-              ),
-
-              if (isTutor || isGuest) ...[
-                /// Clear Filters
-                Row(
-                  children: [
-                    if (hasFilters) ...[
-                      Padding(
-                        padding: const EdgeInsets.only(right: 6),
-                        child: AppButton(
-                          iconOnly: true,
-                          icon: Icons.filter_alt_off_rounded,
-                          variant: AppButtonVariant.outline,
-                          width: 42,
-                          height: 32,
-                          onPressed: () async {
-                            ref.read(selectedJobFilterProvider.notifier).state =
-                                JobFilter(status: "live");
-
-                            await ref
-                                .read(jobsProvider.notifier)
-                                .applyFilter(JobFilter(status: "live"));
-                          },
-                        ),
-                      ),
-
-                      const SizedBox(width: 6),
                     ],
-
-                    AppButton(
-                      label: "Filters",
-                      onPressed: () => openFilter(context),
-                      variant: AppButtonVariant.outline,
-                      height: 32,
-                      width: 100,
-                      icon: Icons.tune,
-                    ),
-                  ],
-                ),
+                  ),
+                ],
+                const SizedBox(height: 16),
               ],
-              const SizedBox(height: 16),
-            ],
-          ),
-         SizedBox(height: 8,) ],
+            ),
+            SizedBox(height: 8),
+          ],
+
           /// 🔍 SEARCH
           if (isTutor) ...[
             ReusableSearchBar(
@@ -363,9 +365,7 @@ class _JobsPageState extends ConsumerState<JobsPage> {
                 if (_debounce?.isActive ?? false) _debounce!.cancel();
 
                 _debounce = Timer(const Duration(milliseconds: 500), () {
-                  ref
-                      .read(jobsProvider.notifier)
-                      .fetchJobs(
+                  ref.read(jobsProvider.notifier).fetchJobs(
                         newFilter: state.filter.copyWith(keyword: value),
                       );
                 });
@@ -395,7 +395,6 @@ class _JobsPageState extends ConsumerState<JobsPage> {
                         .fetchPostedJobs(status: null);
                   },
                 ),
-
                 DashboardNavLinks(
                   icon: SvgPicture.asset(
                     "assets/icons/navigations/pending-jobs.svg",
@@ -414,7 +413,6 @@ class _JobsPageState extends ConsumerState<JobsPage> {
                         .fetchPostedJobs(status: "pending");
                   },
                 ),
-
                 DashboardNavLinks(
                   icon: SvgPicture.asset(
                     "assets/icons/navigations/jobs-search.svg",
@@ -433,7 +431,6 @@ class _JobsPageState extends ConsumerState<JobsPage> {
                         .fetchPostedJobs(status: "live");
                   },
                 ),
-
                 DashboardNavLinks(
                   icon: SvgPicture.asset(
                     "assets/icons/navigations/confirmed.svg",
@@ -452,7 +449,6 @@ class _JobsPageState extends ConsumerState<JobsPage> {
                         .fetchPostedJobs(status: "closed");
                   },
                 ),
-
                 DashboardNavLinks(
                   icon: SvgPicture.asset(
                     "assets/icons/navigations/cancelled.svg",
@@ -473,7 +469,6 @@ class _JobsPageState extends ConsumerState<JobsPage> {
                 ),
               ],
             ),
-
             const SizedBox(height: 4),
           ],
         ],
@@ -522,32 +517,35 @@ class _JobsPageState extends ConsumerState<JobsPage> {
       );
     }
 
-    return RefreshIndicator(
-      onRefresh: () async {
-        if (isTutor || isGuest) {
-          await ref.read(jobsProvider.notifier).refresh();
-        } else {
-          await ref.read(postedJobsProvider.notifier).refresh();
-        }
-      },
-      child: ListView.builder(
-        controller: _scrollController,
-        physics: const AlwaysScrollableScrollPhysics(),
-        itemCount: state.jobs.length + 1,
-        itemBuilder: (context, index) {
-          if (index == state.jobs.length) {
-            return _buildPaginationLoader(state);
+    return ScrollToTop(
+      controller: _scrollController,
+      child: RefreshIndicator(
+        onRefresh: () async {
+          if (isTutor || isGuest) {
+            await ref.read(jobsProvider.notifier).refresh();
+          } else {
+            await ref.read(postedJobsProvider.notifier).refresh();
           }
-
-          final job = state.jobs[index];
-          return JobCard(
-            changeTab: widget.changeTab,
-            job: job,
-            variant: (isTutor || isGuest)
-                ? JobCardVariant.job
-                : JobCardVariant.postedJob,
-          );
         },
+        child: ListView.builder(
+          controller: _scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
+          itemCount: state.jobs.length + 1,
+          itemBuilder: (context, index) {
+            if (index == state.jobs.length) {
+              return _buildPaginationLoader(state);
+            }
+
+            final job = state.jobs[index];
+            return JobCard(
+              changeTab: widget.changeTab,
+              job: job,
+              variant: (isTutor || isGuest)
+                  ? JobCardVariant.job
+                  : JobCardVariant.postedJob,
+            );
+          },
+        ),
       ),
     );
   }

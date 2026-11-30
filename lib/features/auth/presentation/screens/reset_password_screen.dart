@@ -146,7 +146,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
 
           AppButton(
             label: "Reset Password",
-            variant: AppButtonVariant.gradient,
+            variant:AppButtonVariant.primary,
             loading: loading,
             onPressed: loading ? null : _submit,
           ),

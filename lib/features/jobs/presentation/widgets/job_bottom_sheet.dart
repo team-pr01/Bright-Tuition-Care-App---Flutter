@@ -9,6 +9,7 @@ import 'package:btcclient/core/utils/whatsapp_helper.dart';
 import 'package:btcclient/core/widgets/button/app_button.dart';
 import 'package:btcclient/core/widgets/reusable_bottom_sheet/reusable_bottom_sheet.dart';
 import 'package:btcclient/features/auth/presentation/provider/auth_notifier.dart';
+import 'package:btcclient/features/auth/presentation/screens/login_screen.dart';
 import 'package:btcclient/features/hire_tutor/presentation/provider/post_job_provider.dart';
 import 'package:btcclient/features/jobs/data/models/application_modal.dart';
 import 'package:btcclient/features/jobs/data/models/applied_model.dart';
@@ -17,6 +18,7 @@ import 'package:btcclient/features/jobs/presentation/enums/job_card_variant.dart
 import 'package:btcclient/features/jobs/presentation/helper/job_apply_helper.dart';
 import 'package:btcclient/features/jobs/presentation/provider/applied_jobs_provider.dart';
 import 'package:btcclient/features/jobs/presentation/provider/job_provider.dart';
+import 'package:btcclient/features/jobs/presentation/widgets/Signin.dart';
 import 'package:btcclient/features/jobs/presentation/widgets/icon_row.dart';
 import 'package:btcclient/features/tutor/presentation/screens/tutor_application_screen.dart';
 import 'package:flutter/material.dart';
@@ -144,10 +146,24 @@ class _JobCardState extends ConsumerState<JobBottomSheet> {
                               final user = ref.read(authProvider).user;
 
                               if (user == null) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text("Please login first"),
-                                  ),
+                                await showDialog<void>(
+                                  context: context,
+                                  builder: (dialogContext) {
+                                    return SigninToApp(
+                                      onSignIn: () async {
+                                        Navigator.pop(dialogContext);
+
+                                        await Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => const LoginScreen(
+                                              role: "tutor",
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    );
+                                  },
                                 );
                                 return;
                               }
@@ -246,7 +262,7 @@ class _JobCardState extends ConsumerState<JobBottomSheet> {
                                 );
                               }
                             },
-                      variant: AppButtonVariant.gradient,
+                      variant: AppButtonVariant.primary,
                       height: 40,
                       width: 160,
                       icon: isApplied ? Icons.undo : Icons.arrow_forward,
@@ -282,7 +298,7 @@ class _JobCardState extends ConsumerState<JobBottomSheet> {
 
                         changeTab(1);
                       },
-                      variant: AppButtonVariant.gradient,
+                      variant: AppButtonVariant.primary,
                       height: 40,
                       width: 160,
                       icon: Icons.edit,

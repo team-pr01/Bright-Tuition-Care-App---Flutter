@@ -133,7 +133,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             AppButton(
               label: "Send OTP",
               loading: loading,
-              variant: AppButtonVariant.gradient,
+              variant:AppButtonVariant.primary,
               onPressed: loading ? null : sendOtp,
             ),
 

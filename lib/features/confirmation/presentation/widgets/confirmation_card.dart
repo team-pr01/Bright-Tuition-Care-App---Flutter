@@ -197,7 +197,7 @@ class ConfirmationCard extends StatelessWidget {
           AppButton(
             label: "View Letter",
             onPressed: onView,
-            variant: AppButtonVariant.gradient,
+            variant:AppButtonVariant.primary,
             icon: Icons.remove_red_eye_outlined,
             height: 44,
           ),

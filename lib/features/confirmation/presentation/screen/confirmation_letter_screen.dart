@@ -226,7 +226,7 @@ class _ConfirmationLetterScreenState
 
             AppButton(
               label: _isDownloadingPdf ? "Downloading..." : "Download PDF",
-              variant: AppButtonVariant.gradient,
+              variant:AppButtonVariant.primary,
               icon: _isDownloadingPdf ? null : Icons.download_outlined,
               onPressed: _isDownloadingPdf
                   ? null
@@ -761,7 +761,7 @@ class _ConfirmationLetterScreenState
                   Expanded(
                     child: AppButton(
                       label: "Sign",
-                      variant: AppButtonVariant.gradient,
+                      variant:AppButtonVariant.primary,
                       loading: isLoading,
                       onPressed: isLoading
                           ? null

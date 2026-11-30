@@ -88,7 +88,7 @@ class _PostJobPageState extends ConsumerState<PostJobPage> {
 
                 Expanded(
                   child: AppButton(
-                    variant: AppButtonVariant.gradient,
+                    variant:AppButtonVariant.primary,
                     loading: state.isLoading,
                     borderRadius: 12,
                     onPressed: state.isLoading

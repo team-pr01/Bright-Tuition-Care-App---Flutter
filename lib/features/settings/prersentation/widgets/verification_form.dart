@@ -58,7 +58,7 @@ Widget verificationForm(
           AppButton(
             label: "Request for Verification",
 
-            variant: AppButtonVariant.gradient,
+            variant:AppButtonVariant.primary,
 
             onPressed: () {
               showVerificationModal(context, ref);

@@ -34,7 +34,7 @@ Widget lockForm(
 
         /// CTA Button (ONLY ONE like React version)
         AppButton(
-          variant: AppButtonVariant.gradient,
+          variant:AppButtonVariant.primary,
           label: isProfileLocked ? "Request to Unlock" : "Edit Profile",
           onPressed: () {
             if (isProfileLocked) {

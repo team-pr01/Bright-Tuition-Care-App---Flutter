@@ -117,7 +117,7 @@ class ShareCard extends StatelessWidget {
             const SizedBox(height: 25),
             AppButton(
               label: "Share",
-              variant: AppButtonVariant.gradient,
+              variant:AppButtonVariant.primary,
               onPressed: () {
                 Share.share(link);
               },

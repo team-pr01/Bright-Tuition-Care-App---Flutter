@@ -477,7 +477,7 @@ class _JobCardState extends ConsumerState<JobCard> {
                   //             );
                   //           }
                   //         },
-                  //   variant: AppButtonVariant.gradient,
+                  //   variant:AppButtonVariant.primary,
                   //   height: 40,
                   //   width: 160,
                   //   icon: isApplied ? Icons.undo : Icons.arrow_forward,

@@ -300,7 +300,7 @@ class _OtpScreenState extends State<OtpScreen> {
           // AppButton(
           //   label: "Verify OTP",
           //   loading: loading,
-          //   variant: AppButtonVariant.gradient,
+          //   variant:AppButtonVariant.primary,
           //   onPressed: verify,
           // ),
           if (loading) const SizedBox(height: 10),

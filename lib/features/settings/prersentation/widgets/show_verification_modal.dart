@@ -108,7 +108,7 @@ void showVerificationModal(BuildContext context, WidgetRef ref) {
                 else
                   AppButton(
                     label: "Close",
-                    variant: AppButtonVariant.gradient,
+                    variant:AppButtonVariant.primary,
                     onPressed: () {
                       Navigator.pop(context);
 

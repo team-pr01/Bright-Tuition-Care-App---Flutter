@@ -90,7 +90,7 @@ void showUnlockModal(BuildContext context) {
                           Expanded(
                             child: AppButton(
                               label: "Submit",
-                              variant: AppButtonVariant.gradient,
+                              variant:AppButtonVariant.primary,
                               loading: isLoading,
                               onPressed: isLoading
                                   ? null

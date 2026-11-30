@@ -150,7 +150,7 @@ class _AddLeadScreenState extends ConsumerState<AddLeadScreen> {
 
               AppButton(
                 label: widget.isEdit ? "Update Lead" : "Submit Lead",
-                variant: AppButtonVariant.gradient,
+                variant:AppButtonVariant.primary,
                 loading: leadState.isLoading,
                 onPressed: leadState.isLoading ? null : submitLead,
               ),

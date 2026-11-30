@@ -156,7 +156,7 @@ class _RefundFormScreenState extends ConsumerState<RefundFormScreen> {
               /// SUBMIT BUTTON
               AppButton(
                 label: "Submit Refund Request",
-                variant: AppButtonVariant.gradient,
+                variant:AppButtonVariant.primary,
                 onPressed: refundState.isLoading ? null : submitRefund,
                 loading: refundState.isLoading,
               ),

@@ -57,7 +57,7 @@ class AppSaveBottomBar extends StatelessWidget {
               flex: 2,
               child: AppButton(
                 label: saveText,
-                variant: AppButtonVariant.gradient,
+                variant:AppButtonVariant.primary,
                 loading: loading,
                 onPressed: loading ? null : onSave,
               ),

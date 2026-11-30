@@ -223,7 +223,7 @@ class _ConfirmationBottomSheetState
             /// ========== ACTION BUTTONS ==========
             AppButton(
               label: _isDownloadingPdf ? "Downloading..." : "Download PDF",
-              variant: AppButtonVariant.gradient,
+              variant:AppButtonVariant.primary,
 
               // Hide the download icon while loading.
               icon: _isDownloadingPdf ? null : Icons.download_outlined,

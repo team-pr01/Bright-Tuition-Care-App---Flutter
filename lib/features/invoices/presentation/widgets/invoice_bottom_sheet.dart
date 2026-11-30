@@ -240,7 +240,7 @@ class InvoiceBottomSheet extends ConsumerWidget {
                     Navigator.pop(context); // Close invoice details
                     onPayNow(); // Let parent open payment sheet
                   },
-                  variant: AppButtonVariant.gradient,
+                  variant:AppButtonVariant.primary,
                   height: 45,
                 ),
               ),

@@ -85,7 +85,7 @@ class _ApplyJobDialogState extends State<ApplyJobDialog> {
               Expanded(
                 child: AppButton(
                   label: "Apply",
-                  variant: AppButtonVariant.gradient,
+                  variant:AppButtonVariant.primary,
                   icon: Icons.arrow_forward,
                   loading: _loading,
                   onPressed: _loading ? null : _apply,

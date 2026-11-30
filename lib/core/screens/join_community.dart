@@ -58,7 +58,7 @@ class CommunityPage extends StatelessWidget {
 
                AppButton(
                 label: buttonText,
-                variant: AppButtonVariant.gradient,
+                variant:AppButtonVariant.primary,
                 onPressed: openLink,
                  icon: Icons.north_east,
               ),

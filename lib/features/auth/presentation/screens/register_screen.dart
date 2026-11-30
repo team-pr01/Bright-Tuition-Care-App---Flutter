@@ -413,7 +413,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               /// REGISTER BUTTON
               AppButton(
                 label: "Create Account",
-                variant: AppButtonVariant.gradient,
+                variant:AppButtonVariant.primary,
                 loading: authState.loading,
                 onPressed: authState.loading ? null : _register,
               ),

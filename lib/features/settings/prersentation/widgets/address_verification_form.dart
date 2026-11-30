@@ -142,7 +142,7 @@ class _AddressVerificationFormState
                 ? "Submitted"
                 : "Submit Code",
 
-            variant: AppButtonVariant.gradient,
+            variant:AppButtonVariant.primary,
 
             icon: Icons.check,
 

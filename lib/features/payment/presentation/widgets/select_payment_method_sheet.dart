@@ -177,7 +177,7 @@ class _SelectPaymentMethodSheetState extends State<SelectPaymentMethodSheet> {
                         widget.onSelected(selected);
                       },
 
-                variant: AppButtonVariant.gradient,
+                variant:AppButtonVariant.primary,
 
                 height: 48,
               ),
