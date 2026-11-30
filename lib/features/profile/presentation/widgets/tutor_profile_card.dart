@@ -39,6 +39,7 @@ class TutorProfileCard extends StatelessWidget {
     this.onDownload,
     this.onEditImage,
   });
+
   Color _getProfileCompletionColor() {
     if (profileCompleted <= 20) {
       return AppColors.error;
@@ -122,11 +123,10 @@ class TutorProfileCard extends StatelessWidget {
     } else {
       provider = const AssetImage('assets/images/dummy-avatar.jpg');
     }
+
     return Container(
       width: double.infinity,
-
       padding: const EdgeInsets.all(AppSpacing.lg),
-
       child: Column(
         children: [
           // Avatar
@@ -223,7 +223,48 @@ class TutorProfileCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+
+          const SizedBox(height: 10),
+
+          /// ================= PROFILE COMPLETION BADGE =================
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(100),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.08),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    color: _getProfileCompletionColor(),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  "Profile Completed $profileCompleted%",
+                  style: const TextStyle(
+                    color: AppColors.primary01,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 12),
 
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -236,9 +277,7 @@ class TutorProfileCard extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-
               const SizedBox(width: 4),
-
               if (isVerified)
                 const Icon(Icons.verified, color: Colors.white, size: 20),
             ],
@@ -265,9 +304,7 @@ class TutorProfileCard extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 4),
-
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
 
           Text(
             "Tutor Id: $tutorId | Since 11 Aug, 2025",
@@ -289,9 +326,7 @@ class TutorProfileCard extends StatelessWidget {
                 onPressed: onDownload,
                 loading: isDownloading,
               ),
-
               const SizedBox(width: 12),
-
               Expanded(
                 child: AppButton(
                   label: "View as Guardian",
@@ -300,16 +335,17 @@ class TutorProfileCard extends StatelessWidget {
                   fontSize: 12,
                   icon: Icons.remove_red_eye_outlined,
                   iconPosition: AppButtonIconPosition.right,
-
                   textColor: Colors.white,
                   borderColor: Colors.white,
                   backgroundColor: Colors.transparent,
-
                   onPressed: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => TutorResumeScreen(profile: profile,hideContactDetails: true,),
+                        builder: (_) => TutorResumeScreen(
+                          profile: profile,
+                          hideContactDetails: true,
+                        ),
                       ),
                     );
                   },
@@ -329,30 +365,22 @@ class TutorProfileCard extends StatelessWidget {
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-
       children: [
         Icon(icon, color: AppColors.primary01, size: 24),
-
         const SizedBox(width: 14),
-
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-
             children: [
               Text(
                 title,
-
                 style: AppTextStyles.titleMedium.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
               ),
-
               const SizedBox(height: 6),
-
               Text(
                 value,
-
                 style: AppTextStyles.bodyMedium.copyWith(
                   color: AppColors.neutrals02,
                 ),

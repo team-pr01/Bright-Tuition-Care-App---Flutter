@@ -49,8 +49,9 @@ class EducationItemCard extends StatelessWidget {
                     Text(
                       education.degree.isEmpty ? "Education" : education.degree,
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 18,
                         fontWeight: FontWeight.w500,
+                        color: AppColors.primary01,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -89,9 +90,12 @@ class EducationItemCard extends StatelessWidget {
 
           Wrap(
             children: [
-              ProfileInfoRow(label: "Level", value: education.level),
+              ProfileInfoRow(
+                label: "Level of Education",
+                value: education.level,
+              ),
               // ProfileInfoRow(label: "Degree", value: education.degree),
-              ProfileInfoRow(label: "Institute", value: education.institute),
+              // ProfileInfoRow(label: "Institute", value: education.institute),
               ProfileInfoRow(label: "Curriculum", value: education.curriculum),
 
               // 👈 Show Group & Board ONLY for Secondary & Higher Secondary
@@ -102,12 +106,14 @@ class EducationItemCard extends StatelessWidget {
 
               // 👈 Show Department & Semester ONLY for Diploma, Bachelor, Masters, Honors, Doctoral
               if (_isHigherEdLevel) ...[
-                ProfileInfoRow(label: "Department", value: education.department),
+                ProfileInfoRow(
+                  label: "Department",
+                  value: education.department,
+                ),
                 ProfileInfoRow(label: "Semester", value: education.semester),
               ],
 
               // For O Level / A Level — nothing extra shows (correct behavior)
-
               if (!isCurrent)
                 ProfileInfoRow(
                   label: "Passing Year",
@@ -115,11 +121,13 @@ class EducationItemCard extends StatelessWidget {
                 ),
 
               ProfileInfoRow(
-                label: "Is Current Institute",
+                label: "Result",
+                value: "${education.result ?? "-"}",
+              ),
+              ProfileInfoRow(
+                label: "Current Institute",
                 value: education.isCurrentInstitute == true ? "Yes" : "No",
               ),
-
-              ProfileInfoRow(label: "Result", value: "${education.result ?? "-"}"),
             ],
           ),
         ],

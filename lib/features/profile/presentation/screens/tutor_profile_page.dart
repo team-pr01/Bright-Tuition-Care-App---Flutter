@@ -164,8 +164,8 @@ class _TutorProfileScreenState extends ConsumerState<TutorProfileScreen> {
                     Expanded(
                       child: AppButton(
                         label: 'Cancel',
-                         variant: AppButtonVariant.outlineGray,
-                    textColor: AppColors.neutrals03,
+                        variant: AppButtonVariant.outlineGray,
+                        textColor: AppColors.neutrals03,
                         height: 46,
                         onPressed: () {
                           Navigator.pop(sheetContext, false);
@@ -286,9 +286,49 @@ class _TutorProfileScreenState extends ConsumerState<TutorProfileScreen> {
             // ============================================================
             // BACK BUTTON
             // ============================================================
+            // Back button on the left + completion badge on the right
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 20, 16, 0),
-              child: _buildBackButton(),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildBackButton(),
+
+                  // Container(
+                  //   padding: const EdgeInsets.symmetric(
+                  //     horizontal: 8,
+                  //     vertical: 4,
+                  //   ),
+                  //   decoration: BoxDecoration(
+                  //     color: Colors.white,
+                  //     borderRadius: BorderRadius.circular(20),
+                  //     border: Border.all(color: Colors.white.withOpacity(0.8)),
+                  //   ),
+                  //   child: Row(
+                  //     mainAxisSize: MainAxisSize.min,
+                  //     children: [
+                  //       Icon(
+                  //         profile.profileCompleted >= 100
+                  //             ? Icons.verified
+                  //             : Icons.donut_large,
+                  //         color: Colors.blueGrey,
+                  //         size: 16,
+                  //       ),
+                  //       const SizedBox(width: 6),
+                  //       Text(
+                  //         '${profile.profileCompleted.clamp(0, 100)}% Profile Complete',
+                  //         style: const TextStyle(
+                  //           color: Colors.blueGrey,
+                  //           fontSize: 9,
+                  //           fontWeight: FontWeight.w700,
+                  //         ),
+                  //       ),
+                  //     ],
+                  //   ),
+                  // ),
+               
+                ],
+              ),
             ),
             TutorProfileCard(
               profile: profile,
@@ -480,11 +520,7 @@ class _TutorProfileScreenState extends ConsumerState<TutorProfileScreen> {
         child: const SizedBox(
           width: 42,
           height: 42,
-          child: Icon(
-            Icons.arrow_back_rounded,
-            color: Colors.white,
-            size: 22,
-          ),
+          child: Icon(Icons.arrow_back_rounded, color: Colors.white, size: 22),
         ),
       ),
     );

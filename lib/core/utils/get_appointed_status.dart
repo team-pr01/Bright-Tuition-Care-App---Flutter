@@ -85,21 +85,31 @@ class StatusDataFormatter {
       return "Closed";
     }
 
-    switch (applicationStatus) {
-      case "rejected":
-      case "confirmed":
-        return "Closed";
-
-      case "appointed":
-        return "Appointed";
-
-      case "applied":
-      case "shortlisted":
-        return "Ongoing";
-
-      default:
-        return jobStatus == "Live" ? "Ongoing" : "Closed";
+    if (jobStatus == "live") {
+      return "Ongoing";
     }
+
+    if (applicationStatus == "rejected") {
+      return "Closed";
+    }
+
+    if (applicationStatus == "appointed") {
+      return "appointed";
+    }
+
+    if (applicationStatus == "confirmed") {
+      return "Closed";
+    }
+
+    if (applicationStatus == "applied") {
+      return "Ongoing";
+    }
+
+    if (applicationStatus == "shortlisted") {
+      return "Ongoing";
+    }
+
+    return "Closed";
   }
 
   static Color getApplicationStatusColor({

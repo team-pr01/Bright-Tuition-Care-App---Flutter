@@ -97,14 +97,17 @@ class _ScrollToTopState extends State<ScrollToTop> {
                 foregroundColor: AppColors.primary01,
                 elevation: 4,
                 onPressed: _showButton ? _scrollToTop : null,
-                child: SvgPicture.asset(
-                  'assets/icons/operations/arrow_right_double.svg',
-                  width: 24,
-                  height: 24,
-                  fit: BoxFit.contain,
-                  colorFilter: const ColorFilter.mode(
-                    AppColors.primary01,
-                    BlendMode.srcIn,
+                child: Transform.rotate(
+                  angle: -3.141592653589793 / 2,
+                  child: SvgPicture.asset(
+                    'assets/icons/operations/arrow_right_double.svg',
+                    width: 20,
+                    height: 20,
+                    fit: BoxFit.contain,
+                    colorFilter: const ColorFilter.mode(
+                      AppColors.primary01,
+                      BlendMode.srcIn,
+                    ),
                   ),
                 ),
               ),
