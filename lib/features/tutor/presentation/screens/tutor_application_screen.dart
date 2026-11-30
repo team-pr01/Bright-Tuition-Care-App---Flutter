@@ -265,7 +265,7 @@ class _MyApplicationPageState extends ConsumerState<MyApplicationPage> {
                       ? "Confirmed"
                       : _selectedStatus == "cancelled"
                       ? "Cancelled"
-                      : "Rejected"}${state.applications.length == 1 ? " Application" : " Applications"}",
+                      : "Rejected"}${state.applications.length == 1 ? " Job" : " Jobs"}",
                   style: Theme.of(context).textTheme.titleLarge!.copyWith(
                     color: AppColors.neutrals02,
                     fontWeight: FontWeight.w400,

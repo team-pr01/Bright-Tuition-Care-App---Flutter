@@ -164,8 +164,6 @@ class TutorResumeScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-
-                      
                       ],
                     ),
 
@@ -424,21 +422,33 @@ class TutorResumeScreen extends StatelessWidget {
     final personal = profile.personalInfo;
 
     return _ResumeSection(
-      title: "Personal Information",
+      title: "Personal Overview",
       child: _ResumeGrid(
         items: [
-          _ResumeItem("Gender", profile.gender),
-
+          _ResumeItem("Area", profile.area),
+          _ResumeItem("City", profile.city),
+          // if (!hideContactDetails)
+          _ResumeItem("Present Address", personal.address ?? ""),
+          _ResumeItem("Home District", personal.homeDistrict ?? ""),
+          _ResumeItem("Blood Group", personal.bloodGroup ?? ""),
           _ResumeItem("Religion", personal.religion ?? ""),
-
+          _ResumeItem(
+            "Gender",
+            profile.gender.toLowerCase() == "male"
+                ? "Male"
+                : profile.gender.toLowerCase() == "female"
+                ? "Female"
+                : profile.gender.isEmpty
+                ? ""
+                : profile.gender,
+          ),
           _ResumeItem("Date of Birth", personal.dateOfBirth ?? ""),
-          if (!hideContactDetails)
-            _ResumeItem("Father's Name", personal.fatherName ?? ""),
+          _ResumeItem("Father's Name", personal.fatherName ?? ""),
 
           if (!hideContactDetails)
             _ResumeItem("Father's Phone", personal.fatherPhoneNumber ?? ""),
-          if (!hideContactDetails)
-            _ResumeItem("Mother's Name", personal.motherName ?? ""),
+
+          _ResumeItem("Mother's Name", personal.motherName ?? ""),
 
           if (!hideContactDetails)
             _ResumeItem("Mother's Phone", personal.motherPhoneNumber ?? ""),
@@ -451,8 +461,6 @@ class TutorResumeScreen extends StatelessWidget {
               "Emergency Contact",
               personal.emergencyContactNumber ?? "",
             ),
-          if (!hideContactDetails)
-            _ResumeItem("Address", personal.address ?? ""),
         ],
       ),
     );

@@ -37,12 +37,12 @@ class _ApplyJobDialogState extends State<ApplyJobDialog> {
             height: 70,
             width: 70,
             decoration: const BoxDecoration(
-              color: AppColors.primary02,
+              color: Color.fromARGB(63, 116, 197, 255),
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.work_outline_rounded,
-              color: AppColors.primary01,
+              color: Color.fromARGB(255, 113, 191, 246),
               size: 36,
             ),
           ),
@@ -50,7 +50,7 @@ class _ApplyJobDialogState extends State<ApplyJobDialog> {
           const SizedBox(height: 20),
 
           Text(
-            "Apply for this Job?",
+            "Apply",
             style: Theme.of(context).textTheme.headlineSmall,
             textAlign: TextAlign.center,
           ),
@@ -58,7 +58,7 @@ class _ApplyJobDialogState extends State<ApplyJobDialog> {
           const SizedBox(height: 12),
 
           Text(
-            "Once you apply, the guardian will be able to review your profile and contact you if shortlisted.",
+            "Are you sure you want to apply for this job?",
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium!.copyWith(
               color: AppColors.neutrals03,
@@ -73,8 +73,8 @@ class _ApplyJobDialogState extends State<ApplyJobDialog> {
               Expanded(
                 child: AppButton(
                   label: "Cancel",
-                   variant: AppButtonVariant.outlineGray,
-                    textColor: AppColors.neutrals03,
+                  variant: AppButtonVariant.outlineGray,
+                  textColor: AppColors.neutrals03,
                   loading: false,
                   onPressed: _loading ? null : () => Navigator.pop(context),
                 ),
@@ -85,7 +85,8 @@ class _ApplyJobDialogState extends State<ApplyJobDialog> {
               Expanded(
                 child: AppButton(
                   label: "Apply",
-                  variant:AppButtonVariant.primary,
+                  showShimmer: true,
+                  variant: AppButtonVariant.primary,
                   icon: Icons.arrow_forward,
                   loading: _loading,
                   onPressed: _loading ? null : _apply,
