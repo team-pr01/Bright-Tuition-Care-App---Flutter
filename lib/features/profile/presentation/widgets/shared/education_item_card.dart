@@ -47,20 +47,14 @@ class EducationItemCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      education.degree.isEmpty ? "Education" : education.degree,
+                      education.degree.isEmpty ? "Education" : education.level,
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w500,
                         color: AppColors.primary01,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      education.institute.isEmpty
-                          ? "Institute Not Provided"
-                          : education.institute,
-                      style: TextStyle(color: Colors.grey.shade700),
-                    ),
+                    
                   ],
                 ),
               ),
@@ -86,16 +80,13 @@ class EducationItemCard extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
 
           Wrap(
             children: [
-              ProfileInfoRow(
-                label: "Level of Education",
-                value: education.level,
-              ),
-              // ProfileInfoRow(label: "Degree", value: education.degree),
-              // ProfileInfoRow(label: "Institute", value: education.institute),
+              
+              ProfileInfoRow(label: "Institute", value: education.institute),
+              ProfileInfoRow(label: "Degree", value: education.degree),
               ProfileInfoRow(label: "Curriculum", value: education.curriculum),
 
               // 👈 Show Group & Board ONLY for Secondary & Higher Secondary

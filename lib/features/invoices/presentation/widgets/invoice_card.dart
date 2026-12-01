@@ -1,5 +1,6 @@
 import 'package:btcclient/core/utils/date_formatter.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/config/theme.dart';
 import '../../../../core/widgets/button/app_button.dart';
@@ -9,11 +10,7 @@ class InvoiceCard extends StatelessWidget {
   final InvoiceModel invoice;
   final VoidCallback onView;
 
-  const InvoiceCard({
-    super.key,
-    required this.invoice,
-    required this.onView,
-  });
+  const InvoiceCard({super.key, required this.invoice, required this.onView});
 
   @override
   Widget build(BuildContext context) {
@@ -59,20 +56,13 @@ class InvoiceCard extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Container(
-                      height: 40,
-                      width: 40,
-                      decoration: BoxDecoration(
-                        color: AppColors.primary02,
-                        borderRadius: BorderRadius.circular(12),
+                    SvgPicture.asset(
+                        "assets/icons/visual/invoice_icon.svg",
+                        height: 30,
+                        width: 30,
                       ),
-                      child: Icon(
-                        Icons.receipt_long_outlined,
-                        color: AppColors.primary01,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
+                    
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,18 +75,18 @@ class InvoiceCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.headlineSmall.copyWith(
                               fontSize: 15,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w500,
                               letterSpacing: -0.2,
                               color: AppColors.neutrals02,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            "ID: #${invoice.invoiceId}",
+                            "Invoice Id: ${invoice.invoiceId}",
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.bodyMedium.copyWith(
-                              fontSize: 12,
+                              fontSize: 13,
                               color: AppColors.neutrals03,
                             ),
                           ),
@@ -110,31 +100,21 @@ class InvoiceCard extends StatelessWidget {
                         vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: statusColor.withOpacity(0.10),
+                        color: statusColor,
                         borderRadius: BorderRadius.circular(100),
-                        border: Border.all(
-                          color: statusColor.withOpacity(0.25),
-                          width: 1,
-                        ),
+                        border: Border.all(color: statusColor, width: 1),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: statusColor,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 5),
                           Text(
-                            invoice.status.toUpperCase(),
-                            style: TextStyle(
-                              color: statusColor,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 10,
+                            invoice.status.isNotEmpty
+                                ? '${invoice.status[0].toUpperCase()}${invoice.status.substring(1)}'
+                                : invoice.status,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 12,
                               letterSpacing: 0.5,
                             ),
                           ),
@@ -144,133 +124,210 @@ class InvoiceCard extends StatelessWidget {
                   ],
                 ),
 
-                const SizedBox(height: 14),
-                Divider(
-                  height: 1,
-                  thickness: 1,
-                  color: AppColors.neutrals04.withOpacity(0.5),
-                ),
-                const SizedBox(height: 14),
+                // const SizedBox(height: 14),
 
                 /// ================= AMOUNT & DATE =================
+                // Row(
+                //   crossAxisAlignment: CrossAxisAlignment.end,
+                //   children: [
+                //     Expanded(
+                //       child: Column(
+                //         crossAxisAlignment: CrossAxisAlignment.start,
+                //         children: [
+                //           Text(
+                //             "TOTAL AMOUNT",
+                //             style: AppTextStyles.bodyMedium.copyWith(
+                //               fontSize: 10,
+                //               fontWeight: FontWeight.w600,
+                //               letterSpacing: 0.6,
+                //               color: AppColors.neutrals03,
+                //             ),
+                //           ),
+                //           const SizedBox(height: 3),
+                //           Text.rich(
+                //             TextSpan(
+                //               children: [
+                //                 TextSpan(
+                //                   text: "${invoice.amount.round()}",
+                //                   style: AppTextStyles.headlineSmall.copyWith(
+                //                     fontSize: 20,
+                //                     fontWeight: FontWeight.w700,
+                //                     letterSpacing: -0.4,
+                //                     color: AppColors.neutrals02,
+                //                   ),
+                //                 ),
+                //                 TextSpan(
+                //                   text: " BDT",
+                //                   style: AppTextStyles.bodyMedium.copyWith(
+                //                     fontSize: 12,
+                //                     fontWeight: FontWeight.w600,
+                //                     color: AppColors.neutrals03,
+                //                   ),
+                //                 ),
+                //               ],
+                //             ),
+                //           ),
+                //         ],
+                //       ),
+                //     ),
+                //     Column(
+                //       crossAxisAlignment: CrossAxisAlignment.end,
+                //       children: [
+                //         Text(
+                //           isPaid ? "PAID DATE" : "DUE DATE",
+                //           style: AppTextStyles.bodyMedium.copyWith(
+                //             fontSize: 10,
+                //             fontWeight: FontWeight.w600,
+                //             letterSpacing: 0.6,
+                //             color: AppColors.neutrals03,
+                //           ),
+                //         ),
+                //         const SizedBox(height: 4),
+                //         Row(
+                //           mainAxisSize: MainAxisSize.min,
+                //           children: [
+                //             Text(
+                //               dateValue,
+                //               style: AppTextStyles.bodyMedium.copyWith(
+                //                 fontSize: 13,
+                //                 fontWeight: FontWeight.w600,
+                //                 color: AppColors.neutrals02,
+                //               ),
+                //             ),
+                //           ],
+                //         ),
+                //       ],
+                //     ),
+                //   ],
+                // ),
+
+                // /// ================= OPTIONAL JOB ID =================
+                // if (invoice.jobId != null) ...[
+                //   const SizedBox(height: 12),
+                //   Row(
+                //     children: [
+                //       Icon(
+                //         Icons.work_outline_rounded,
+                //         size: 14,
+                //         color: AppColors.neutrals03,
+                //       ),
+                //       const SizedBox(width: 6),
+                //       Text(
+                //         "Job ID: ",
+                //         style: AppTextStyles.bodyMedium.copyWith(
+                //           fontSize: 12,
+                //           color: AppColors.neutrals03,
+                //         ),
+                //       ),
+                //       Expanded(
+                //         child: Text(
+                //           invoice.jobId!,
+                //           maxLines: 1,
+                //           overflow: TextOverflow.ellipsis,
+                //           style: AppTextStyles.bodyMedium.copyWith(
+                //             fontSize: 12,
+                //             fontWeight: FontWeight.w600,
+                //             color: AppColors.neutrals02,
+                //           ),
+                //         ),
+                //       ),
+                //     ],
+                //   ),
+                // ],
+
+                //
+                const SizedBox(height: 14),
+
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                    if (invoice.jobId != null) ...[
+                    
+                        Row(
+                          children: [
+                            Text(
+                              "Job ID : ",
+                              style: AppTextStyles.bodyMedium.copyWith(
+                                fontSize: 14,
+                              color: AppColors.neutrals03,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              invoice.jobId!,
+                              maxLines: 1,
+                              style: AppTextStyles.bodyMedium.copyWith(
+                                fontSize: 14,
+                                color: AppColors.neutrals03,
+                              ),
+                            ),
+                          ],
+                        
+                      ),
+                      Container(
+                        height: 16,
+                        width: 1.5,
+                        margin: const EdgeInsets.symmetric(horizontal: 12),
+                        color: AppColors.neutrals03),
+                      
+                    ],
+
+                 
+                      Row(
                         children: [
                           Text(
-                            "TOTAL AMOUNT",
+                            isPaid ? "Paid Date : " : "Due Date : ",
                             style: AppTextStyles.bodyMedium.copyWith(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.6,
-                              color: AppColors.neutrals03,
+                              fontSize: 14,
+                               color: AppColors.neutrals03,
                             ),
                           ),
-                          const SizedBox(height: 3),
-                          Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: "${invoice.amount.round()}", 
-                                  style: AppTextStyles.headlineSmall.copyWith(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: -0.4,
-                                    color: AppColors.neutrals02,
-                                  ),
-                                ),
-                                TextSpan(
-                                  text: " BDT",
-                                  style: AppTextStyles.bodyMedium.copyWith(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.neutrals03,
-                                  ),
-                                ),
-                              ],
+                          const SizedBox(height: 4),
+                          Text(
+                            dateValue,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.end,
+                            style: AppTextStyles.bodyMedium.copyWith(
+                              fontSize: 14,
+                               color: AppColors.neutrals03,
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          isPaid ? "PAID DATE" : "DUE DATE",
-                          style: AppTextStyles.bodyMedium.copyWith(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.6,
-                            color: AppColors.neutrals03,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                           
-                            Text(
-                              dateValue,
-                              style: AppTextStyles.bodyMedium.copyWith(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.neutrals02,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                    
+                  ],
+                ),
+
+                const SizedBox(height: 8),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Amount: ${invoice.amount.round()} BDT",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        fontSize: 14,
+                        color: AppColors.neutrals03,
+                      ),
                     ),
                   ],
                 ),
 
-                /// ================= OPTIONAL JOB ID =================
-                if (invoice.jobId != null) ...[
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.work_outline_rounded,
-                        size: 14,
-                        color: AppColors.neutrals03,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        "Job ID: ",
-                        style: AppTextStyles.bodyMedium.copyWith(
-                          fontSize: 12,
-                          color: AppColors.neutrals03,
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          invoice.jobId!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.bodyMedium.copyWith(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.neutrals02,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
 
                 /// ================= BUTTON =================
                 AppButton(
                   label: "View Details",
                   onPressed: onView,
-                  variant: AppButtonVariant.outline,
-                  icon: Icons.visibility_outlined,
-                  height: 40,
+                  variant: AppButtonVariant.primary,
+                  borderRadius: 8,
+                  height: 36,
+                  width: 110,
+                  fontSize: 14,
+
                 ),
               ],
             ),
