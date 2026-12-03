@@ -7,6 +7,8 @@ import 'package:btcclient/features/settings/prersentation/screens/verification_s
 
 class VerifyProfileCard extends StatelessWidget {
   final bool isVerified;
+  final String verificationStatus;
+  final String verificationDescription;
   final String role;
   final bool hasPostedAnyJob;
   final bool hasConfirmedAnyJob;
@@ -14,6 +16,8 @@ class VerifyProfileCard extends StatelessWidget {
   const VerifyProfileCard({
     super.key,
     required this.isVerified,
+    required this.verificationStatus,
+    required this.verificationDescription,
     required this.role,
     this.hasPostedAnyJob = false,
     this.hasConfirmedAnyJob = false,
@@ -22,26 +26,12 @@ class VerifyProfileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // 👈 1. Logic for Description
-    String getDescription() {
-      if (isVerified) {
-        return "You are a verified member of Bright Tuition Care community.";
-      }
-
-      if (role == "tutor") {
-        return "Get exclusive benefits by completing your profile verification.";
-      } else if (role == "guardian") {
-        return "Submit a verification request to become a trusted member on the platform.";
-      }
-
-      return "Get exclusive benefits by completing your profile verification.";
-    }
-
     // 👈 2. Logic for "Recommended" Badge
     bool showRecommended = false;
     if (!isVerified) {
-      if (role == "tutor" && hasConfirmedAnyJob) {
+      if (role == "tutor" && hasConfirmedAnyJob && verificationStatus != "verified" && verificationStatus != "Processing Verification") {
         showRecommended = true;
-      } else if (role == "guardian" && hasPostedAnyJob) {
+      } else if (role == "guardian" && hasPostedAnyJob && verificationStatus != "verified" && verificationStatus != "Processing Verification") {
         showRecommended = true;
       }
     }
@@ -60,7 +50,7 @@ class VerifyProfileCard extends StatelessWidget {
             children: [
               Flexible(
                 child: Text(
-                  "Verify Your Profile",
+                  verificationStatus,
                   style: Theme.of(context).textTheme.headlineMedium!.copyWith(
                     color: Colors.black,
                     fontWeight: FontWeight.w400,
@@ -107,7 +97,7 @@ class VerifyProfileCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      getDescription(),
+                     verificationDescription,
                       style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                         color: AppColors.neutrals03,
                       ),
@@ -140,7 +130,7 @@ class VerifyProfileCard extends StatelessWidget {
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       child: Text(
-                        isVerified ? "Verified" : "Verify Now",
+                        verificationStatus == "verified" ? "Verified" : verificationStatus == "Processing Verification" ? "View Details" : "Verify Now",
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: AppColors.primary01,
                           fontWeight: FontWeight.w400,

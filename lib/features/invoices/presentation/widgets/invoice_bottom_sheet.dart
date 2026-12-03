@@ -54,7 +54,7 @@ class InvoiceBottomSheet extends ConsumerWidget {
                       Row(
                         children: [
                           Text(
-                            "Invoice #${invoice.invoiceId}",
+                            "Invoice Id: ${invoice.invoiceId}",
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -141,17 +141,18 @@ class InvoiceBottomSheet extends ConsumerWidget {
 
             Divider(height: 28, thickness: 1, color: Colors.grey.shade200),
 
-            /// ================= INVOICE DETAILS =================
-            _sectionTitle("INVOICE DETAILS"),
+            /// ================= BILL TO =================
+            _sectionTitle("BILL TO"),
             const SizedBox(height: 12),
-            _detailRow(title: "Title", value: invoiceTitle),
+            _detailRow(title: "Name", value: user?.name ?? "N/A"),
             const SizedBox(height: 10),
-            _detailRow(title: "Invoice ID", value: "#${invoice.invoiceId}"),
-            if (invoice.jobId != null) ...[
-              const SizedBox(height: 10),
-              _detailRow(title: "Job ID", value: invoice.jobId!),
-            ],
+            _detailRow(title: "Email", value: user?.email ?? "N/A"),
             const SizedBox(height: 10),
+            _detailRow(title: "Phone", value: user?.phoneNumber ?? "N/A"),
+
+            Divider(height: 28, thickness: 1, color: Colors.grey.shade200),
+            _sectionTitle("PAYMENT DETAILS"),
+            const SizedBox(height: 12),
             _detailRow(
               title: "Issue Date",
               value: invoice.createdDate != null
@@ -175,14 +176,16 @@ class InvoiceBottomSheet extends ConsumerWidget {
 
             Divider(height: 28, thickness: 1, color: Colors.grey.shade200),
 
-            /// ================= BILL TO =================
-            _sectionTitle("BILL TO"),
+            /// ================= INVOICE DETAILS =================
+            _sectionTitle("INVOICE DETAILS"),
             const SizedBox(height: 12),
-            _detailRow(title: "Name", value: user?.name ?? "N/A"),
+            _detailRow(title: "Title", value: invoiceTitle),
             const SizedBox(height: 10),
-            _detailRow(title: "Email", value: user?.email ?? "N/A"),
-            const SizedBox(height: 10),
-            _detailRow(title: "Phone", value: user?.phoneNumber ?? "N/A"),
+            _detailRow(title: "Invoice Id", value: "${invoice.invoiceId}"),
+            if (invoice.jobId != null) ...[
+              const SizedBox(height: 10),
+              _detailRow(title: "Job Id", value: invoice.jobId!),
+            ],
 
             Divider(height: 28, thickness: 1, color: Colors.grey.shade200),
 
@@ -210,6 +213,13 @@ class InvoiceBottomSheet extends ConsumerWidget {
                       ),
                     ),
                     const Spacer(),
+                   
+                    Icon(
+                      Icons.call_outlined,
+                      size: 16,
+                      color: AppColors.primary01,
+                    ),
+                     const SizedBox(width: 4),
                     Text(
                       "01610-785588",
                       style: TextStyle(
@@ -218,12 +228,7 @@ class InvoiceBottomSheet extends ConsumerWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(width: 4),
-                    Icon(
-                      Icons.call_outlined,
-                      size: 16,
-                      color: AppColors.primary01,
-                    ),
+                    
                   ],
                 ),
               ),
@@ -240,7 +245,7 @@ class InvoiceBottomSheet extends ConsumerWidget {
                     Navigator.pop(context); // Close invoice details
                     onPayNow(); // Let parent open payment sheet
                   },
-                  variant:AppButtonVariant.primary,
+                  variant: AppButtonVariant.primary,
                   height: 45,
                 ),
               ),
@@ -255,10 +260,10 @@ class InvoiceBottomSheet extends ConsumerWidget {
     return Text(
       text,
       style: TextStyle(
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.8,
-        color: Colors.grey.shade500,
+        color: AppColors.textPrimaryLight,
       ),
     );
   }

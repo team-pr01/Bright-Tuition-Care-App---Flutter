@@ -20,6 +20,7 @@ Widget verificationForm(
   String? addressCode,
   InvoiceModel? invoice,
 ) {
+  
   /// ================= NO REQUEST =================
   if (!hasRequested && !isVerified) {
     return cardWrapper(

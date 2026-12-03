@@ -105,6 +105,7 @@ class _JobCardState extends ConsumerState<JobBottomSheet> {
                     onPressed: () async {
                       launchUrl(Uri.parse("tel:${job.guardianPhoneNumber}"));
                     },
+                    showShimmer: true,
                     variant: AppButtonVariant.primary,
                     height: 40,
                     icon: Icons.call,
@@ -147,6 +148,7 @@ class _JobCardState extends ConsumerState<JobBottomSheet> {
                     if (variant != JobCardVariant.postedJob &&
                         job.status != "confirmed" &&
                         application?.status != "rejected" &&
+                        application?.status != "shortlisted" &&
                         application?.status != "confirmed" &&
                         application?.status != "appointed") ...[
                       Expanded(
@@ -595,9 +597,11 @@ class _JobCardState extends ConsumerState<JobBottomSheet> {
                         : const SizedBox.shrink(),
 
                     if (variant != JobCardVariant.postedJob &&
+                        variant == JobCardVariant.application &&
                         job.status != "confirmed" &&
                         application?.status != "rejected" &&
                         application?.status != "confirmed" &&
+                        application?.status != "shortlisted" &&
                         application?.status != "appointed") ...[
                       const SizedBox(height: 12),
                       Text(
@@ -626,9 +630,9 @@ class _JobCardState extends ConsumerState<JobBottomSheet> {
                 onTap: () => WhatsAppHelper.openChat(
                   phoneNumber: AppContacts.whatsappNumber,
                   message:
-                      "${AppContacts.whatsappGreeting}\n"
-                      "Job: ${job.title ?? ''}\n"
-                      "Job ID: ${job.jobId ?? ''}",
+                      // "${AppContacts.whatsappGreeting}\n"
+                      "Hello, I’m contacting you regarding Job ID: ${job.jobId ?? ''} (${job.title ?? ''})\n"
+                      "Could you please share the job requirements and next steps to proceed?",
                 ),
                 child: Container(
                   height: 36,

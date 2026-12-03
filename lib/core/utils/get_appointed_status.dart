@@ -119,6 +119,9 @@ class StatusDataFormatter {
     if (jobStatus == "closed") {
       return Colors.red;
     }
+    if (jobStatus == "live") {
+      return Colors.green;
+    }
 
     switch (applicationStatus) {
       case "rejected":

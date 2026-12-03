@@ -3,6 +3,7 @@ import 'package:btcclient/core/services/navigation_service.dart';
 import 'package:btcclient/core/widgets/navbar/bottom_navbar.dart';
 import 'package:btcclient/core/widgets/snackbar/app_snackbar.dart';
 import 'package:btcclient/features/auth/presentation/screens/welcome_screen.dart';
+import 'package:btcclient/features/hire_tutor/presentation/provider/post_job_provider.dart';
 import 'package:btcclient/features/notifications/presentations/provider/notification_notifier.dart';
 import 'package:btcclient/features/notifications/presentations/screens/notification_screen.dart';
 import 'package:flutter/material.dart';
@@ -99,29 +100,27 @@ class _DashboardLayoutState extends ConsumerState<DashboardLayout> {
   // LIFECYCLE
   // =============================================================
 
- @override
-void initState() {
-  super.initState();
-  currentIndex = safeInitialIndex;
+  @override
+  void initState() {
+    super.initState();
+    currentIndex = safeInitialIndex;
 
-  if (widget.appBarAction == DashboardAppBarAction.notification) {
-    Future.microtask(() async {
+    if (widget.appBarAction == DashboardAppBarAction.notification) {
+      Future.microtask(() async {
+        if (!mounted) return;
+
+        ref.read(notificationNotifierProvider.notifier).loadNotifications();
+      });
+    }
+
+    NavigationService.registerJobDetailsHandler(_openJobFromNotification);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
-      ref.read(notificationNotifierProvider.notifier).loadNotifications();
+      NotificationService().processPendingNotification();
     });
   }
-
-  NavigationService.registerJobDetailsHandler(_openJobFromNotification);
-
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!mounted) return;
-
-    NotificationService().processPendingNotification();
-  });
-}
-
-
 
   @override
   void dispose() {
@@ -153,7 +152,7 @@ void initState() {
   // TAB CHANGE
   // =============================================================
 
-  void changeTab(int index, {String? status}) {
+  void changeTab(int index, {String? status ,  bool fromEditJob = false,}) {
     if (!mounted) return;
 
     if (widget.navItems.isEmpty) {
@@ -162,6 +161,12 @@ void initState() {
 
     final safeIndex = index.clamp(0, widget.navItems.length - 1);
 
+   if (widget.role == 'guardian' &&
+      currentIndex == 1 &&
+      safeIndex != 1 &&
+      ref.read(postJobProvider).isEdit) {
+    ref.read(postJobProvider.notifier).resetForm();
+  }
     setState(() {
       currentIndex = safeIndex;
       jobStatusFilter = status;

@@ -2,6 +2,8 @@ import 'package:btcclient/core/config/theme.dart';
 import 'package:btcclient/core/services/navigation_service.dart';
 import 'package:btcclient/core/widgets/dashboard/dashboard_nav_links.dart';
 import 'package:btcclient/core/widgets/navbar/common_appbar.dart';
+import 'package:btcclient/core/widgets/skeleton/shimmer_wrapper.dart';
+import 'package:btcclient/core/widgets/skeleton/skeleton_box.dart';
 import 'package:btcclient/features/jobs/data/models/application_modal.dart';
 import 'package:btcclient/features/jobs/presentation/enums/job_card_variant.dart';
 import 'package:btcclient/features/jobs/presentation/provider/application_provider.dart';
@@ -10,7 +12,6 @@ import 'package:btcclient/features/jobs/presentation/widgets/job_card.dart';
 import 'package:btcclient/features/jobs/presentation/widgets/skeleton/job_card_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class MyApplicationPage extends ConsumerStatefulWidget {
   final String? initialStatus;
@@ -178,10 +179,10 @@ class _MyApplicationPageState extends ConsumerState<MyApplicationPage> {
               DashboardNavLinks(
                 icon: Icon(Icons.send_outlined, size: 24, color: Colors.white),
                 onTap: () {
-                  setState(() => _selectedStatus = "applied");
                   ref
                       .read(applicationsProvider.notifier)
                       .fetchApplications(status: "");
+                  setState(() => _selectedStatus = "applied");
                 },
                 label: "Applied",
                 count: state.meta?.counts?.applied ?? 0,
@@ -193,10 +194,10 @@ class _MyApplicationPageState extends ConsumerState<MyApplicationPage> {
                   color: Colors.white,
                 ),
                 onTap: () {
-                  setState(() => _selectedStatus = "shortlisted");
                   ref
                       .read(applicationsProvider.notifier)
                       .fetchApplications(status: "shortlisted");
+                  setState(() => _selectedStatus = "shortlisted");
                 },
                 label: "Shortlisted",
                 count: state.meta?.counts?.shortlisted ?? 0,
@@ -208,10 +209,10 @@ class _MyApplicationPageState extends ConsumerState<MyApplicationPage> {
                   color: Colors.white,
                 ),
                 onTap: () {
-                  setState(() => _selectedStatus = "appointed");
                   ref
                       .read(applicationsProvider.notifier)
                       .fetchApplications(status: "appointed");
+                  setState(() => _selectedStatus = "appointed");
                 },
                 label: "Appointed",
                 count: state.meta?.counts?.appointed ?? 0,
@@ -223,10 +224,10 @@ class _MyApplicationPageState extends ConsumerState<MyApplicationPage> {
                   color: Colors.white,
                 ),
                 onTap: () {
-                  setState(() => _selectedStatus = "confirmed");
                   ref
                       .read(applicationsProvider.notifier)
                       .fetchApplications(status: "confirmed");
+                  setState(() => _selectedStatus = "confirmed");
                 },
                 label: "Confirmed",
                 count: state.meta?.counts?.confirmed ?? 0,
@@ -238,10 +239,10 @@ class _MyApplicationPageState extends ConsumerState<MyApplicationPage> {
                   color: Colors.white,
                 ),
                 onTap: () {
-                  setState(() => _selectedStatus = "cancelled");
                   ref
                       .read(applicationsProvider.notifier)
                       .fetchApplications(status: "rejected");
+                  setState(() => _selectedStatus = "cancelled");
                 },
                 label: "Cancelled",
                 count: state.meta?.counts?.rejected ?? 0,
@@ -254,24 +255,37 @@ class _MyApplicationPageState extends ConsumerState<MyApplicationPage> {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  "${state.applications.length} ${_selectedStatus == "appointed"
-                      ? "Appointed"
-                      : _selectedStatus == "shortlisted"
-                      ? "Shortlisted"
-                      : _selectedStatus == "applied"
-                      ? "Applied"
-                      : _selectedStatus == "confirmed"
-                      ? "Confirmed"
-                      : _selectedStatus == "cancelled"
-                      ? "Cancelled"
-                      : "Rejected"}${state.applications.length == 1 ? " Job" : " Jobs"}",
-                  style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                    color: AppColors.neutrals02,
-                    fontWeight: FontWeight.w400,
-                    height: 1.5,
-                  ),
-                ),
+                child: state.isLoading
+                    ? Align(
+                        alignment: Alignment.centerLeft,
+                        child: ShimmerWrapper(
+                          child: SkeletonBox(
+                            width: 140,
+                            height: 30,
+                            borderRadius: BorderRadius.all(Radius.circular(6)),
+                          ),
+                        ),
+                      )
+                    : Text(
+                        "${state.applications.length} "
+                        "${_selectedStatus == "appointed"
+                            ? "Appointed"
+                            : _selectedStatus == "shortlisted"
+                            ? "Shortlisted"
+                            : _selectedStatus == "applied"
+                            ? "Applied"
+                            : _selectedStatus == "confirmed"
+                            ? "Confirmed"
+                            : _selectedStatus == "cancelled"
+                            ? "Cancelled"
+                            : "Rejected"}"
+                        "${state.applications.length == 1 ? " Job" : " Jobs"}",
+                        style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                          color: AppColors.neutrals02,
+                          fontWeight: FontWeight.w400,
+                          height: 1.5,
+                        ),
+                      ),
               ),
             ],
           ),
@@ -281,7 +295,7 @@ class _MyApplicationPageState extends ConsumerState<MyApplicationPage> {
   }
 
   /// ================= BODY =================
-   Widget _buildBody(state) {
+  Widget _buildBody(state) {
     /// LOADING (Show skeleton whenever loading, not just when empty)
     if (state.isLoading) {
       return Center(
@@ -305,7 +319,11 @@ class _MyApplicationPageState extends ConsumerState<MyApplicationPage> {
     /// LIST
     return RefreshIndicator(
       onRefresh: () async {
-        await ref.read(applicationsProvider.notifier).refresh();
+        await ref
+            .read(applicationsProvider.notifier)
+            .refresh(
+              status: _selectedStatus != "applied" ? _selectedStatus : "",
+            );
       },
       child: ListView.builder(
         controller: _scrollController,

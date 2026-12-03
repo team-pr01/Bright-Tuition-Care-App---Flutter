@@ -1,10 +1,9 @@
-
-import 'package:btcclient/core/config/theme.dart';
-import 'package:btcclient/core/responsive/responsive.dart';
-import 'package:btcclient/core/widgets/reusable_bottom_sheet/reusable_bottom_sheet.dart';
 import 'package:btcclient/core/widgets/start_rating/start_rating.dart';
 import 'package:btcclient/features/auth/data/models/testimonial_model.dart';
 import 'package:flutter/material.dart';
+
+import '../../../core/config/theme.dart';
+import '../../../core/responsive/responsive.dart';
 
 class TestimonialCard extends StatefulWidget {
   final TestimonialModel testimonial;
@@ -137,152 +136,198 @@ class _TestimonialCardState extends State<TestimonialCard> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (sheetContext) {
-        return ReusableBottomSheet(
-          topPadding: bottomSheetAvatarRadius + 32,
-          bottomPadding: 24,
-          rightPadding: 12,
-          leftPadding: 12,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // HEADER + FLOATING AVATAR
-              Stack(
-                clipBehavior: Clip.none,
-                alignment: Alignment.topCenter,
+      builder: (_) => Stack(
+        children: [
+          // -----------------------------------------------------------------
+          // EXISTING SHEET (unchanged)
+          // -----------------------------------------------------------------
+          Container(
+            padding: EdgeInsets.all(
+              context.responsiveValue<double>(
+                extraSmall: 6,
+                small: 8,
+                medium: 8,
+                large: 12,
+              ),
+            ),
+            width: double.infinity,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.bottomCenter,
+                end: Alignment.topCenter,
+                colors: [Colors.white, AppColors.primary02],
+              ),
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(AppRadius.large),
+              ),
+            ),
+            child: SafeArea(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Container(
-                    margin: EdgeInsets.only(
-                      top: context.responsiveValue<double>(
-                        extraSmall: 32,
-                        small: 36,
-                        medium: 40,
-                        large: 44,
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Text(
-                          widget.testimonial.name,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                        Text(
-                          widget.testimonial.role == "tutor"
-                              ? "Tutor"
-                              : "Guardian",
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyMedium!
-                              .copyWith(color: AppColors.neutrals03),
-                        ),
-                        SizedBox(
-                          height: context.responsiveValue<double>(
-                            extraSmall: 4,
-                            small: 5,
-                            medium: 6,
-                            large: 8,
+                  // HEADER + FLOATING AVATAR (your existing Stack, untouched)
+                  Stack(
+                    clipBehavior: Clip.none,
+                    alignment: Alignment.topCenter,
+                    children: [
+                      Container(
+                        margin: EdgeInsets.only(
+                          top: context.responsiveValue<double>(
+                            extraSmall: 32,
+                            small: 36,
+                            medium: 40,
+                            large: 44,
                           ),
                         ),
-                        StarRating(rating: 4.8, showValue: true),
-                      ],
-                    ),
-                  ),
-
-                  // AVATAR
-                  Positioned(
-                    top: -bottomSheetAvatarRadius - 22,
-                    child: Container(
-                      padding: const EdgeInsets.all(1),
-                      decoration: const BoxDecoration(
-                        color: AppColors.neutrals04,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Container(
-                        padding: const EdgeInsets.all(2),
-                        decoration: const BoxDecoration(
-                          color: AppColors.primary01,
-                          shape: BoxShape.circle,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text(
+                              widget.testimonial.name,
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.headlineSmall,
+                            ),
+                            Text(
+                              widget.testimonial.role == "tutor"
+                                  ? "Tutor"
+                                  : "Guardian",
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.bodyMedium!
+                                  .copyWith(color: AppColors.neutrals03),
+                            ),
+                            SizedBox(
+                              height: context.responsiveValue<double>(
+                                extraSmall: 4,
+                                small: 5,
+                                medium: 6,
+                                large: 8,
+                              ),
+                            ),
+                            StarRating(rating: 4.8, showValue: true),
+                          ],
                         ),
+                      ),
+
+                      // Avatar (unchanged — no close button here anymore)
+                      Positioned(
+                        top: -bottomSheetAvatarRadius - 22,
                         child: Container(
-                          padding: const EdgeInsets.all(2),
+                          padding: const EdgeInsets.all(1),
                           decoration: const BoxDecoration(
-                            color: Colors.white,
+                            color: AppColors.neutrals04,
                             shape: BoxShape.circle,
                           ),
-                          child: CircleAvatar(
-                            radius: bottomSheetAvatarRadius,
-                            backgroundImage: widget.testimonial.image.isNotEmpty
-                                ? NetworkImage(widget.testimonial.image)
-                                : const AssetImage(
-                                    "assets/images/dummy-avatar.jpg",
-                                  ) as ImageProvider,
+                          child: Container(
+                            padding: const EdgeInsets.all(2),
+                            decoration: const BoxDecoration(
+                              color: AppColors.primary01,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Container(
+                              padding: const EdgeInsets.all(2),
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                              ),
+                              child: CircleAvatar(
+                                radius: bottomSheetAvatarRadius,
+                                backgroundImage:
+                                    widget.testimonial.image.isNotEmpty
+                                    ? NetworkImage(widget.testimonial.image)
+                                    : const AssetImage(
+                                            "assets/images/dummy-avatar.jpg",
+                                          )
+                                          as ImageProvider,
+                              ),
+                            ),
                           ),
                         ),
                       ),
+                    ],
+                  ),
+
+                  SizedBox(
+                    height: context.responsiveValue<double>(
+                      extraSmall: 16,
+                      small: 18,
+                      medium: 20,
+                      large: 24,
                     ),
+                  ),
+
+                  // REVIEW (unchanged)
+                  Stack(
+                    children: [
+                      Positioned(
+                        left: 0,
+                        top: -5,
+                        child: Image.asset(
+                          'assets/icons/quote.png',
+                          width: quoteSize,
+                          height: quoteSize,
+                        ),
+                      ),
+                      Positioned(
+                        right: 0,
+                        bottom: 0,
+                        child: Transform(
+                          alignment: Alignment.center,
+                          transform: Matrix4.identity()..rotateZ(3.14),
+                          child: Image.asset(
+                            'assets/icons/quote.png',
+                            width: quoteSize,
+                            height: quoteSize,
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: double.infinity,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: quoteHorizontalPadding,
+                            vertical: quoteVerticalPadding,
+                          ),
+                          child: Text(
+                            widget.testimonial.review,
+                            textAlign: TextAlign.justify,
+                            style: Theme.of(
+                              context,
+                            ).textTheme.bodyMedium!.copyWith(height: 1.5),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
+            ),
+          ),
 
-              SizedBox(
-                height: context.responsiveValue<double>(
-                  extraSmall: 16,
-                  small: 18,
-                  medium: 20,
-                  large: 24,
+          // -----------------------------------------------------------------
+          // ✅ SEPARATE STACK ENTRY — RED CROSS BUTTON (top-right, on top)
+          // -----------------------------------------------------------------
+          Positioned(
+            top: 10,
+            right: 12,
+            child: Material(
+              color: AppColors.error.withOpacity(0.1),
+              shape: const CircleBorder(),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () {
+                  Navigator.of(context).pop();
+                },
+                child: const SizedBox(
+                  width: 34,
+                  height: 34,
+                  child: Icon(Icons.close, size: 20, color: AppColors.error),
                 ),
               ),
-
-              // FULL REVIEW
-              Stack(
-                children: [
-                  Positioned(
-                    left: 0,
-                    top: -5,
-                    child: Image.asset(
-                      'assets/icons/quote.png',
-                      width: quoteSize,
-                      height: quoteSize,
-                    ),
-                  ),
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: Transform(
-                      alignment: Alignment.center,
-                      transform: Matrix4.identity()..rotateZ(3.14),
-                      child: Image.asset(
-                        'assets/icons/quote.png',
-                        width: quoteSize,
-                        height: quoteSize,
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: double.infinity,
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: quoteHorizontalPadding,
-                        vertical: quoteVerticalPadding,
-                      ),
-                      child: Text(
-                        widget.testimonial.review,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyMedium!
-                            .copyWith(height: 1.5),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+            ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 
@@ -304,19 +349,23 @@ class _TestimonialCardState extends State<TestimonialCard> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // -----------------------------------------------------------------
             // CARD AVATAR
+            // -----------------------------------------------------------------
+
             CircleAvatar(
               radius: cardAvatarRadius,
               backgroundImage: widget.testimonial.image.isNotEmpty
                   ? NetworkImage(widget.testimonial.image)
-                  : const AssetImage(
-                      "assets/images/dummy-avatar.jpg",
-                    ) as ImageProvider,
+                  : const AssetImage("assets/images/dummy-avatar.jpg")
+                        as ImageProvider,
             ),
 
             SizedBox(width: cardAvatarGap),
 
+            // -----------------------------------------------------------------
             // CONTENT
+            // -----------------------------------------------------------------
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

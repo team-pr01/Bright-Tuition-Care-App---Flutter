@@ -27,6 +27,10 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
 
       await ref.read(verificationProvider.notifier).fetchVerification();
       await ref.read(invoiceProvider.notifier).fetchInvoices();
+      final verification = ref.read(verificationProvider);
+
+      debugPrint('Verification status: ${verification.status}');
+      debugPrint('Verification address code: ${verification.addressCode}');
     });
   }
 

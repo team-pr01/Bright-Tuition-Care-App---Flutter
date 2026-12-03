@@ -13,6 +13,7 @@ import 'package:btcclient/features/guardian/presentation/widgets/hire_tutor_bar.
 import 'package:btcclient/core/widgets/dashboard/dashboard_nav_links.dart';
 import 'package:btcclient/core/widgets/dashboard/notice_board/notice_section.dart';
 import 'package:btcclient/core/widgets/helpline_card/helpline_card.dart';
+import 'package:btcclient/features/hire_tutor/presentation/provider/post_job_provider.dart';
 
 import 'package:btcclient/features/promotions/data/models/promotion_model.dart';
 import 'package:btcclient/features/promotions/presentation/notifier/promotion_notifier.dart';
@@ -179,6 +180,19 @@ class _GuardianHomeScreenState extends ConsumerState<GuardianHomeScreen> {
         ? dashboardData["data"]["isVerified"] ?? false
         : false;
 
+    final verification = dashboardData?["data"]?["verification"];
+
+    final Map<String, dynamic> verificationData =
+        verification is Map<String, dynamic>
+        ? verification
+        : <String, dynamic>{};
+
+    final verificationStatus = verificationData["status"]?.toString() ?? "";
+
+    final verificationDescription =
+        verificationData["description"]?.toString() ??
+        "Get exclusive benefits by completing your profile verification.";
+
     // ============================================================
     // NOTICES
     // ============================================================
@@ -204,9 +218,7 @@ class _GuardianHomeScreenState extends ConsumerState<GuardianHomeScreen> {
         : 0;
 
     final hasPostedAnyJob = dashboardData?["data"]?["hasPostedAnyJob"] ?? false;
-    debugPrint(
-    "📊 hasPostedAnyJob STATS: $hasPostedAnyJob"
-    );
+    debugPrint("📊 hasPostedAnyJob STATS: $hasPostedAnyJob");
 
     return Scaffold(
       body: SafeArea(
@@ -462,7 +474,7 @@ class _GuardianHomeScreenState extends ConsumerState<GuardianHomeScreen> {
                       confirmationLettersCount: confirmationLetters,
 
                       onHireTutorTap: () {
-                        widget.changeTab(1);
+                         widget.changeTab(1);
                       },
 
                       onProfileTap: () {
@@ -487,6 +499,12 @@ class _GuardianHomeScreenState extends ConsumerState<GuardianHomeScreen> {
                     // ==========================================
                     VerifyProfileCard(
                       isVerified: isVerified,
+                      verificationStatus: verificationStatus == ""
+                          ? "Verify your profile"
+                          : verificationStatus == "verified"
+                          ? "Profile verified"
+                          : "Processing Verification",
+                      verificationDescription: verificationDescription,
                       role: "guardian", // 👈 Pass role
                       hasConfirmedAnyJob: hasPostedAnyJob,
                     ),

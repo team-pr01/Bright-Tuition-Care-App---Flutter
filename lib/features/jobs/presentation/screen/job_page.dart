@@ -1,4 +1,3 @@
-
 import 'package:btcclient/core/config/theme.dart';
 import 'package:btcclient/core/utils/get_cout.dart';
 import 'package:btcclient/core/widgets/button/app_button.dart';
@@ -43,6 +42,7 @@ class _JobsPageState extends ConsumerState<JobsPage> {
   final TextEditingController _searchController = TextEditingController();
   Timer? _debounce;
   bool _openingNotificationJob = false;
+  String? _selectedStatus;
 
   bool get isTutor => widget.role == "tutor";
   bool get isGuest => widget.role == "guest";
@@ -293,8 +293,9 @@ class _JobsPageState extends ConsumerState<JobsPage> {
                             child: SkeletonBox(
                               width: 140,
                               height: 30,
-                              borderRadius:
-                                  BorderRadius.all(Radius.circular(6)),
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(6),
+                              ),
                             ),
                           ),
                         )
@@ -304,9 +305,7 @@ class _JobsPageState extends ConsumerState<JobsPage> {
                                 ? (state.meta?.liveJobs ?? 0)
                                 : (state.meta?.counts.liveJobs ?? 0),
                           ),
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall!
+                          style: Theme.of(context).textTheme.headlineSmall!
                               .copyWith(
                                 color: AppColors.neutrals02,
                                 fontWeight: FontWeight.w600,
@@ -330,7 +329,9 @@ class _JobsPageState extends ConsumerState<JobsPage> {
                             onPressed: () async {
                               ref
                                   .read(selectedJobFilterProvider.notifier)
-                                  .state = JobFilter(status: "live");
+                                  .state = JobFilter(
+                                status: "live",
+                              );
 
                               await ref
                                   .read(jobsProvider.notifier)
@@ -365,7 +366,9 @@ class _JobsPageState extends ConsumerState<JobsPage> {
                 if (_debounce?.isActive ?? false) _debounce!.cancel();
 
                 _debounce = Timer(const Duration(milliseconds: 500), () {
-                  ref.read(jobsProvider.notifier).fetchJobs(
+                  ref
+                      .read(jobsProvider.notifier)
+                      .fetchJobs(
                         newFilter: state.filter.copyWith(keyword: value),
                       );
                 });
@@ -393,6 +396,8 @@ class _JobsPageState extends ConsumerState<JobsPage> {
                     ref
                         .read(postedJobsProvider.notifier)
                         .fetchPostedJobs(status: null);
+
+                         setState(() => _selectedStatus = "");
                   },
                 ),
                 DashboardNavLinks(
@@ -411,6 +416,7 @@ class _JobsPageState extends ConsumerState<JobsPage> {
                     ref
                         .read(postedJobsProvider.notifier)
                         .fetchPostedJobs(status: "pending");
+                          setState(() => _selectedStatus = "pending");
                   },
                 ),
                 DashboardNavLinks(
@@ -429,6 +435,7 @@ class _JobsPageState extends ConsumerState<JobsPage> {
                     ref
                         .read(postedJobsProvider.notifier)
                         .fetchPostedJobs(status: "live");
+                    setState(() => _selectedStatus = "live");
                   },
                 ),
                 DashboardNavLinks(
@@ -447,6 +454,8 @@ class _JobsPageState extends ConsumerState<JobsPage> {
                     ref
                         .read(postedJobsProvider.notifier)
                         .fetchPostedJobs(status: "closed");
+                    setState(() => _selectedStatus = "closed");
+
                   },
                 ),
                 DashboardNavLinks(
@@ -465,11 +474,54 @@ class _JobsPageState extends ConsumerState<JobsPage> {
                     ref
                         .read(postedJobsProvider.notifier)
                         .fetchPostedJobs(status: "cancelled");
+                    setState(() => _selectedStatus = "cancelled");
                   },
                 ),
               ],
             ),
             const SizedBox(height: 4),
+            Row(
+              children: [
+                Expanded(
+                  child: state.isLoading
+                      ? Align(
+                          alignment: Alignment.centerLeft,
+                          child: ShimmerWrapper(
+                            child: SkeletonBox(
+                              width: 140,
+                              height: 30,
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(6),
+                              ),
+                            ),
+                          ),
+                        )
+                      : Text(
+                          "${state.jobs.length} "
+                          "${_selectedStatus == ""
+                              ? "All"
+                              : _selectedStatus == "pending"
+                              ? "Pending"
+                              : _selectedStatus == "applied"
+                              ? "Applied"
+                              : _selectedStatus == "live"
+                              ? "Live"
+                              : _selectedStatus == "closed"
+                              ? "Confirmed"
+                              : _selectedStatus == "cancelled"
+                              ? "Cancelled"
+                              : "All "}"
+                          "${state.jobs.length == 1 ? " Job" : " Jobs"}",
+                          style: Theme.of(context).textTheme.titleLarge!
+                              .copyWith(
+                                color: AppColors.neutrals02,
+                                fontWeight: FontWeight.w400,
+                                height: 1.5,
+                              ),
+                        ),
+                ),
+              ],
+            ),
           ],
         ],
       ),

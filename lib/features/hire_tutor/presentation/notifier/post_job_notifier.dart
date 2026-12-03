@@ -231,33 +231,66 @@ class PostJobNotifier extends StateNotifier<PostJobState> {
 }
 
   void setEditData(Map<String, dynamic> job) {
-    state = state.copyWith(
-      isEdit: true,
-      jobId: job["_id"],
-
-      data: JobFormModel()
-        ..tuitionType = job["tuitionType"]
-        ..category = job["category"]
-        ..curriculum = job["curriculum"]
-        ..classes = List<String>.from(job["class"] ?? [])
-        ..subjects = List<String>.from(job["subjects"] ?? [])
-        ..tutoringDays = job["tutoringDays"]
-        ..tutoringTime = job["tutoringTime"]
-        ..salary = job["salary"]
-        ..studentGender = job["studentGender"]
-        ..preferredTutorGender = job["preferredTutorGender"]
-        ..numberOfStudents = job["numberOfStudents"]
-        ..instituteName = job["studentsInstituteName"]
-        ..otherRequirements = job["otherRequirements"]
-        ..city = (job["city"] != null && job["city"].isNotEmpty)
-            ? job["city"][0]
-            : null
-        ..area = (job["area"] != null && job["area"].isNotEmpty)
-            ? job["area"][0]
-            : null
-        ..address = job["address"],
-    );
-
-    print("✏️ EDIT MODE LOADED");
+  String? asString(dynamic value) {
+    if (value == null) return null;
+    return value.toString();
   }
+  
+
+  List<String> asStringList(dynamic value) {
+    if (value == null) return <String>[];
+
+    if (value is List) {
+      return value
+          .where((item) => item != null)
+          .map((item) => item.toString())
+          .toList();
+    }
+
+    if (value is String && value.isNotEmpty) {
+      return <String>[value];
+    }
+
+    return <String>[];
+  }
+
+  String? firstValue(dynamic value) {
+    if (value is List) {
+      return value.isNotEmpty ? asString(value.first) : null;
+    }
+
+    return asString(value);
+  }
+
+  final formData = JobFormModel()
+    ..tuitionType = asString(job['tuitionType'])
+    ..category = asString(job['category'])
+    ..curriculum = asString(job['curriculum'])
+    ..classes = asStringList(job['class'] ?? job['classes'])
+    ..subjects = asStringList(job['subjects'])
+    ..tutoringDays = asString(job['tutoringDays'])
+    ..tutoringTime = asString(job['tutoringTime'])
+    ..salary = asString(job['salary'])
+    ..studentGender = asString(job['studentGender'])
+    ..preferredTutorGender =
+        asString(job['preferredTutorGender'])
+    ..numberOfStudents = asString(job['numberOfStudents'])
+    ..instituteName = asString(job['studentsInstituteName'])
+    ..otherRequirements = asString(job['otherRequirements'])
+    ..city = firstValue(job['city'])
+    ..area = firstValue(job['area'])
+    ..address = asString(job['address']);
+
+  state = state.copyWith(
+    isEdit: true,
+    jobId: asString(job['_id']),
+    data: formData,
+    step: 0,
+  );
+
+  debugPrint('EDIT MODE: jobId=${job['_id']}');
+  debugPrint('EDIT MODE: salary=${formData.salary}');
+  debugPrint('EDIT MODE: classes=${formData.classes}');
+  debugPrint('EDIT MODE: city=${formData.city}, area=${formData.area}');
+}
 }

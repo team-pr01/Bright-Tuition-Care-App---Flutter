@@ -73,10 +73,9 @@ class ApplicationsNotifier extends StateNotifier<ApplicationsState> {
     if (token == null) return;
 
     skip = 0;
-    final firstLoad = state.applications.isEmpty;
     state = state.copyWith(
-      isLoading: firstLoad,
-      refreshing: !firstLoad,
+      isLoading: true,
+      refreshing: true,
       hasMore: true,
       error: null,
     );

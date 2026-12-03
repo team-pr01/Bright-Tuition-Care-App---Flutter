@@ -173,6 +173,15 @@ class _TutorHomeScreenState extends ConsumerState<TutorHomeScreen> {
 
     final isVerified = data["isVerified"] ?? false;
 
+    final verification = data["verification"] ?? {};
+
+final verificationStatus =
+    verification["status"]?.toString() ?? "";
+    debugPrint("Verification Status: $verificationStatus");
+
+final verificationDescription =
+    verification["description"]?.toString() ?? "Get exclusive benefits by completing your profile verification.";
+
     final profileCompleted = data["profileCompleted"] ?? 0;
 
     final totalNearbyJobs = data["totalNearbyJobs"] ?? 0;
@@ -413,6 +422,8 @@ class _TutorHomeScreenState extends ConsumerState<TutorHomeScreen> {
                     // ==========================================
                     VerifyProfileCard(
                       isVerified: isVerified,
+                      verificationStatus: verificationStatus == "" ? "Verify your profile" : verificationStatus == "verified" ? "Profile verified" : "Processing Verification",
+                      verificationDescription: verificationDescription,
                       role: "tutor", // 👈 Pass role
                       hasConfirmedAnyJob: hasConfirmedAnyJob,
                     ),

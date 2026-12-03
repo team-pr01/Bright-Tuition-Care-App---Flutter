@@ -8,6 +8,7 @@ import 'package:btcclient/features/confirmation/presentation/screen/confirmation
 import 'package:btcclient/features/guardian/presentation/screens/guardian_dashboard.dart';
 import 'package:btcclient/features/guardian/presentation/screens/guardian_payment_screen.dart';
 import 'package:btcclient/features/guardian/presentation/screens/how_it_works_screen.dart';
+import 'package:btcclient/features/hire_tutor/presentation/provider/post_job_provider.dart';
 import 'package:btcclient/features/hire_tutor/presentation/screen/post_job_page.dart';
 import 'package:btcclient/features/invoices/presentation/screen/invoice_page.dart';
 import 'package:btcclient/features/jobs/presentation/screen/job_page.dart';
@@ -73,7 +74,7 @@ class GuardianDashboardScreen extends ConsumerWidget {
             },
           ),
           SidebarItem(
-            label: "Hair a tutor",
+            label: "Hire a tutor",
             icon: SvgPicture.asset(
               "assets/icons/navigations/job-search.svg",
               width: 20,
@@ -85,7 +86,7 @@ class GuardianDashboardScreen extends ConsumerWidget {
             ),
             onTap: () {
               Navigator.pop(context);
-              changeTab(3);
+              changeTab(1);
             },
           ),
           SidebarItem(

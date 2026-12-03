@@ -51,7 +51,7 @@ class VerificationStepsWidget extends StatelessWidget {
       case VerificationStatus.reviewing:
         return "Your documents are being reviewed";
       case VerificationStatus.invoiceDue:
-        return "Your documents are being reviewed";
+        return "Payment required for verification";
       case VerificationStatus.addressVerification:
         return "Enter verification code which you've received by notification";
       case VerificationStatus.verified:
