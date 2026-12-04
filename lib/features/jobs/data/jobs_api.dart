@@ -39,17 +39,17 @@ class JobsApi {
   }
 
   Future<Map<String, dynamic>> getMyApplications({
-    required Map<String, dynamic> query,
-  }) async {
-    final response = await DioClient.dio.get(
-      "/tutor/my-applications",
-      queryParameters: query,
-    );
+  required Map<String, dynamic> query,
+}) async {
+  final response = await DioClient.dio.get(
+    "/tutor/my-applications",
+    queryParameters: query,
+  );
 
-    print("📦 APPLICATIONS RAW: ${response.data}");
+  print("📦 APPLICATIONS RAW: ${response.data}");
 
-    return response.data;
-  }
+  return response.data;
+}
 
   Future<Map<String, dynamic>> getCounterStats() async {
   final response = await DioClient.dio.get("/job/counter-stats");

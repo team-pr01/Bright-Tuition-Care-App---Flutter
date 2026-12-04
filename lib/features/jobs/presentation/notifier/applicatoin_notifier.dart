@@ -49,7 +49,7 @@ class ApplicationsState {
     return ApplicationsState(
       applications: applications ?? this.applications,
       isLoading: isLoading ?? this.isLoading,
-     refreshing: refreshing ?? this.refreshing,
+      refreshing: refreshing ?? this.refreshing,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       hasMore: hasMore ?? this.hasMore,
       error: error ?? this.error,
@@ -66,11 +66,13 @@ class ApplicationsNotifier extends StateNotifier<ApplicationsState> {
 
   int skip = 0;
   final int limit = 20;
+  String? _jobStatus;
 
-  /// ================= INITIAL FETCH =================
-  Future<void> fetchApplications({String? status}) async {
+  Future<void> fetchApplications({String? status, String? jobStatus}) async {
     final token = await LocalStorage.getToken();
     if (token == null) return;
+
+    _jobStatus = jobStatus; // remember for loadMore/refresh
 
     skip = 0;
     state = state.copyWith(
@@ -85,24 +87,27 @@ class ApplicationsNotifier extends StateNotifier<ApplicationsState> {
         query: {
           "skip": skip,
           "limit": limit,
-          if (status != null) "status": status,
+          if (status != null && status.isNotEmpty) "status": status,
+          if (jobStatus != null && jobStatus.isNotEmpty) "jobStatus": jobStatus,
         },
       );
 
       state = state.copyWith(
         applications: res.applications,
-        meta: res.meta, // 🔥 THIS WAS MISSING
+        meta: res.meta,
         isLoading: false,
         refreshing: false,
         hasMore: res.meta.hasMore,
-        
       );
     } catch (e) {
-      state = state.copyWith(isLoading: false,refreshing: false, error: e.toString());
+      state = state.copyWith(
+        isLoading: false,
+        refreshing: false,
+        error: e.toString(),
+      );
     }
   }
 
-  /// ================= LOAD MORE =================
   Future<void> loadMore({String? status}) async {
     if (state.isLoadingMore || !state.hasMore) return;
 
@@ -115,13 +120,15 @@ class ApplicationsNotifier extends StateNotifier<ApplicationsState> {
         query: {
           "skip": skip,
           "limit": limit,
-          if (status != null) "status": status,
+          if (status != null && status.isNotEmpty) "status": status,
+          if (_jobStatus != null && _jobStatus!.isNotEmpty)
+            "jobStatus": _jobStatus,
         },
       );
 
       state = state.copyWith(
         applications: [...state.applications, ...res.applications],
-        meta: res.meta, // 🔥 ADD THIS
+        meta: res.meta,
         isLoadingMore: false,
         hasMore: res.meta.hasMore,
       );
@@ -129,27 +136,27 @@ class ApplicationsNotifier extends StateNotifier<ApplicationsState> {
       state = state.copyWith(isLoadingMore: false, error: e.toString());
     }
   }
+
   Future<ApplicationModel?> fetchSingleApplications({
-  required String applicationId,
-}) async {
-  try {
-    final response = await repo.fetchSingleApplications(
-      applicationId: applicationId,
-    );
+    required String applicationId,
+  }) async {
+    try {
+      final response = await repo.fetchSingleApplications(
+        applicationId: applicationId,
+      );
 
-    debugPrint('📦 SINGLE APPLICATION RESPONSE: $response');
+      debugPrint('📦 SINGLE APPLICATION RESPONSE: $response');
 
-    return response;
-  } catch (e, stackTrace) {
-    debugPrint('❌ Failed to fetch single application: $e');
-    debugPrint('$stackTrace');
+      return response;
+    } catch (e, stackTrace) {
+      debugPrint('❌ Failed to fetch single application: $e');
+      debugPrint('$stackTrace');
 
-    return null;
+      return null;
+    }
   }
-}
 
-  /// ================= REFRESH =================
   Future<void> refresh({String? status}) async {
-    await fetchApplications(status: status);
+    await fetchApplications(status: status, jobStatus: _jobStatus);
   }
 }

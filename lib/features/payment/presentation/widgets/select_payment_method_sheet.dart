@@ -119,7 +119,6 @@ class _SelectPaymentMethodSheetState extends State<SelectPaymentMethodSheet> {
                         ),
                       ),
 
-                      const SizedBox(width: 16),
 
                       Expanded(
                         child: Column(

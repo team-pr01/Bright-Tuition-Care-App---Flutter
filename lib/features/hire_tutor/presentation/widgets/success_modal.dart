@@ -110,10 +110,10 @@ class SuccessBottomSheet extends StatelessWidget {
 
                     /// 🔥 VERY IMPORTANT (fix navigation issue)
                     Future.microtask(() {
-                      changeTab(2); // 👈 dashboard tab
+                      changeTab(1); // 👈 dashboard tab
                     });
                   },
-                  child: const Text("Go to Dashboard"),
+                  child: const Text("View Posted Jobs"),
                 ),
               ],
             ),

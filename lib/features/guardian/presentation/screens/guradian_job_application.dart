@@ -4,14 +4,11 @@ import 'package:btcclient/core/config/theme.dart';
 import 'package:btcclient/core/utils/date_formatter.dart';
 import 'package:btcclient/core/utils/get_appointed_status.dart';
 import 'package:btcclient/core/widgets/button/app_button.dart';
-import 'package:btcclient/core/widgets/input/app_input_field.dart';
 import 'package:btcclient/core/widgets/navbar/common_appbar.dart';
-import 'package:btcclient/core/widgets/application_search_bar/application_search_bar.dart';
 
 import 'package:btcclient/features/auth/data/models/tutor_model.dart';
 import 'package:btcclient/features/guardian/presentation/widgets/skeleton/job_application_skeleton_card.dart';
 import 'package:btcclient/features/jobs/presentation/provider/job_application_provider.dart';
-import 'package:btcclient/features/jobs/presentation/widgets/icon_row.dart';
 import 'package:btcclient/features/profile/data/profile_api.dart';
 import 'package:btcclient/features/profile/presentation/screens/tutor_profile_view_screen.dart';
 
@@ -31,8 +28,6 @@ class GuardianJobApplication extends ConsumerStatefulWidget {
 class _GuardianJobApplicationState
     extends ConsumerState<GuardianJobApplication> {
   final TextEditingController searchController = TextEditingController();
-  final TextEditingController demoDateController = TextEditingController();
-  final TextEditingController appointedDateController = TextEditingController();
 
   Timer? debounce;
 
@@ -54,11 +49,7 @@ class _GuardianJobApplicationState
   @override
   void dispose() {
     debounce?.cancel();
-
     searchController.dispose();
-    demoDateController.dispose();
-    appointedDateController.dispose();
-
     super.dispose();
   }
 
@@ -71,82 +62,49 @@ class _GuardianJobApplicationState
 
     if (id.isEmpty) {
       if (!mounted) return;
-
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Tutor information is not available")),
       );
-
       return;
     }
 
     bool loadingDialogShown = false;
 
     try {
-      // ------------------------------------------------------------
-      // SHOW LOADING
-      // ------------------------------------------------------------
-
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (_) {
-          return const Center(child: CircularProgressIndicator());
-        },
+        builder: (_) => const Center(child: CircularProgressIndicator()),
       );
-
       loadingDialogShown = true;
-
-      // ------------------------------------------------------------
-      // GET TUTOR PROFILE
-      // ------------------------------------------------------------
 
       final TutorProfileModel tutorProfile = await getTutorProfile(id);
 
       if (!mounted) return;
 
-      // ------------------------------------------------------------
-      // CLOSE LOADING
-      // ------------------------------------------------------------
-
       if (loadingDialogShown) {
         Navigator.of(context).pop();
         loadingDialogShown = false;
       }
-
-      // ------------------------------------------------------------
-      // OPEN TUTOR CV
-      // ------------------------------------------------------------
 
       await Navigator.push(
         context,
         MaterialPageRoute(
           builder: (_) => TutorResumeScreen(
             profile: tutorProfile,
-
-            // Guardian should not see tutor's
-            // sensitive contact information.
-            hideContactDetails: true,
+            hideContactDetails: true, // 🚫 guardian cannot see contact info
           ),
         ),
       );
     } catch (e) {
       if (!mounted) return;
 
-      // ------------------------------------------------------------
-      // CLOSE LOADING IF STILL OPEN
-      // ------------------------------------------------------------
-
       if (loadingDialogShown) {
         Navigator.of(context).pop();
         loadingDialogShown = false;
       }
 
-      // ------------------------------------------------------------
-      // SHOW ERROR
-      // ------------------------------------------------------------
-
       String message = e.toString();
-
       if (message.startsWith("Exception: ")) {
         message = message.replaceFirst("Exception: ", "");
       }
@@ -160,46 +118,12 @@ class _GuardianJobApplicationState
   }
 
   // ================================================================
-  // REFRESH
-  // ================================================================
-
-  Future<void> _refreshWithIndicator() async {
-    await _refreshKey.currentState?.show();
-
-    await ref
-        .read(jobApplicationProvider.notifier)
-        .fetchInitial(widget.jobId, refresh: true);
-  }
-
-  // ================================================================
-  // APPLY FILTERS
-  // ================================================================
-
-  void _applyCurrentFilters() {
-    ref
-        .read(jobApplicationProvider.notifier)
-        .applyFilters(
-          jobId: widget.jobId,
-          newStatus: selectedStatus == "All" ? "" : selectedStatus,
-          newKeyword: searchController.text,
-          newDemoDate: demoDateController.text.isEmpty
-              ? null
-              : demoDateController.text,
-          newAppointedDate: appointedDateController.text.isEmpty
-              ? null
-              : appointedDateController.text,
-          newLimit: selectedLimit,
-        );
-  }
-
-  // ================================================================
   // BUILD
   // ================================================================
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(jobApplicationProvider);
-
     final notifier = ref.read(jobApplicationProvider.notifier);
 
     return Scaffold(
@@ -207,17 +131,11 @@ class _GuardianJobApplicationState
 
       body: RefreshIndicator(
         key: _refreshKey,
-
         onRefresh: () async {
           await notifier.fetchInitial(widget.jobId, refresh: true);
         },
-
         child: Column(
           children: [
-            // ======================================================
-            // FILTERS
-            // ======================================================
-
             Expanded(
               child: Column(
                 children: [
@@ -227,14 +145,11 @@ class _GuardianJobApplicationState
                         // ==========================================
                         // LOADING SKELETON
                         // ==========================================
-
                         if (state.isLoading && state.applications.isEmpty)
                           ListView.builder(
                             itemCount: 6,
-
-                            itemBuilder: (_, __) {
-                              return const JobApplicationSkeletonCard();
-                            },
+                            itemBuilder: (_, __) =>
+                                const JobApplicationSkeletonCard(),
                           )
                         // ==========================================
                         // APPLICATIONS
@@ -242,25 +157,21 @@ class _GuardianJobApplicationState
                         else
                           ListView.builder(
                             itemCount: state.applications.length,
-
                             itemBuilder: (context, index) {
                               final app = state.applications[index];
+                              debugPrint("Application: ${app.toString()}");
 
                               return Container(
                                 margin: const EdgeInsets.symmetric(
                                   horizontal: AppSpacing.md,
                                   vertical: AppSpacing.sm,
                                 ),
-
                                 decoration: BoxDecoration(
                                   color: Colors.white,
-
                                   borderRadius: BorderRadius.circular(16),
-
                                   border: Border.all(
                                     color: AppColors.primary01,
                                   ),
-
                                   boxShadow: [
                                     BoxShadow(
                                       color: AppColors.primary02.withOpacity(
@@ -271,23 +182,18 @@ class _GuardianJobApplicationState
                                     ),
                                   ],
                                 ),
-
                                 child: Padding(
                                   padding: const EdgeInsets.all(AppSpacing.md),
-
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
-
                                     children: [
                                       // =================================
-                                      // NAME + STATUS
+                                      // NAME + STATUS BADGE
                                       // =================================
-
                                       Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
-
                                         children: [
                                           Expanded(
                                             child: Row(
@@ -305,40 +211,39 @@ class _GuardianJobApplicationState
                                                               FontWeight.w600,
                                                         ),
                                                   ),
-
                                                 Expanded(
                                                   child: Text(
                                                     app.userName,
-
                                                     overflow:
                                                         TextOverflow.ellipsis,
+                                                    style: AppTextStyles
+                                                        .bodyMedium
+                                                        .copyWith(
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                        ),
                                                   ),
                                                 ),
                                               ],
                                             ),
                                           ),
-
                                           Container(
                                             padding: const EdgeInsets.symmetric(
                                               horizontal: AppSpacing.sm,
                                               vertical: 4,
                                             ),
-
                                             decoration: BoxDecoration(
                                               color:
                                                   StatusDataFormatter.getJobApplicationStatusColor(
                                                     app.status,
                                                   ).withOpacity(0.1),
-
                                               borderRadius:
                                                   BorderRadius.circular(
                                                     AppRadius.full.toDouble(),
                                                   ),
                                             ),
-
                                             child: Text(
                                               app.status.toUpperCase(),
-
                                               style: AppTextStyles.labelSmall
                                                   .copyWith(
                                                     color:
@@ -351,91 +256,27 @@ class _GuardianJobApplicationState
                                         ],
                                       ),
 
-                                      const SizedBox(height: AppSpacing.sm),
+                                      const SizedBox(height: 6),
+
+                                      // =================================
+                                      // LOCATION (city / area only)
+                                      // =================================
+                                      _LocationRow(
+                                        city: app.userCity,
+                                        area: app.userArea,
+                                      ),
+
+                                      const SizedBox(height: 6),
 
                                       // =================================
                                       // APPLIED DATE
                                       // =================================
                                       Text(
                                         "Applied: ${DateFormatter.formattedDate(app.appliedOn)}",
-                                      ),
-
-                                      const SizedBox(height: AppSpacing.sm),
-
-                                      // =================================
-                                      // SHORTLISTED + APPOINTED
-                                      // =================================
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: IconRow(
-                                              icon:
-                                                  "assets/icons/status/shortlisted.svg",
-
-                                              title: "Shortlisted On",
-
-                                              value: app.shortlistedOn != null
-                                                  ? DateFormatter.formattedDate(
-                                                      app.shortlistedOn!,
-                                                    )
-                                                  : "N/A",
+                                        style: AppTextStyles.labelSmall
+                                            .copyWith(
+                                              color: AppColors.neutrals03,
                                             ),
-                                          ),
-
-                                          Expanded(
-                                            child: IconRow(
-                                              icon:
-                                                  "assets/icons/status/appointed.svg",
-
-                                              title: "Appointed On",
-
-                                              value: app.appointedOn != null
-                                                  ? DateFormatter.formattedDate(
-                                                      app.appointedOn!,
-                                                    )
-                                                  : "N/A",
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-
-                                      const SizedBox(height: AppSpacing.sm),
-
-                                      // =================================
-                                      // CONFIRMED + CANCELLED
-                                      // =================================
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: IconRow(
-                                              icon:
-                                                  "assets/icons/status/confirmed.svg",
-
-                                              title: "Confirmed On",
-
-                                              value: app.confirmedOn != null
-                                                  ? DateFormatter.formattedDate(
-                                                      app.confirmedOn!,
-                                                    )
-                                                  : "N/A",
-                                            ),
-                                          ),
-
-                                          Expanded(
-                                            child: IconRow(
-                                              icon:
-                                                  "assets/icons/status/cancelled.svg",
-
-                                              title: "Cancelled On",
-
-                                              value: app.rejectedOn != null
-                                                  ? DateFormatter.formattedDate(
-                                                      app.rejectedOn!,
-                                                    )
-                                                  : "N/A",
-                                            ),
-                                          ),
-                                        ],
                                       ),
 
                                       const SizedBox(height: AppSpacing.sm),
@@ -445,37 +286,28 @@ class _GuardianJobApplicationState
                                       // =================================
                                       Align(
                                         alignment: Alignment.centerRight,
-
                                         child: InkWell(
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
-
+                                          borderRadius:
+                                              BorderRadius.circular(8),
                                           onTap: () {
                                             _viewTutorCV(app.tutorId);
                                           },
-
                                           child: Padding(
                                             padding: const EdgeInsets.symmetric(
                                               horizontal: 8,
                                               vertical: 8,
                                             ),
-
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
-
                                               children: [
                                                 const Icon(
                                                   Icons.visibility_outlined,
                                                   size: 17,
                                                   color: AppColors.primary01,
                                                 ),
-
                                                 const SizedBox(width: 5),
-
                                                 Text(
                                                   "View CV",
-
                                                   style: AppTextStyles
                                                       .labelMedium
                                                       .copyWith(
@@ -505,16 +337,12 @@ class _GuardianJobApplicationState
                             top: 12,
                             left: 0,
                             right: 0,
-
                             child: Center(
                               child: Container(
                                 padding: const EdgeInsets.all(10),
-
                                 decoration: BoxDecoration(
                                   color: Colors.white,
-
                                   borderRadius: BorderRadius.circular(30),
-
                                   boxShadow: const [
                                     BoxShadow(
                                       color: Colors.black12,
@@ -522,11 +350,9 @@ class _GuardianJobApplicationState
                                     ),
                                   ],
                                 ),
-
                                 child: const SizedBox(
                                   width: 20,
                                   height: 20,
-
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
                                   ),
@@ -544,10 +370,8 @@ class _GuardianJobApplicationState
                   if (state.meta != null)
                     Container(
                       padding: const EdgeInsets.all(10),
-
                       decoration: BoxDecoration(
                         color: Colors.white,
-
                         boxShadow: [
                           BoxShadow(
                             blurRadius: 4,
@@ -555,14 +379,12 @@ class _GuardianJobApplicationState
                           ),
                         ],
                       ),
-
                       child: Row(
                         children: [
                           Flexible(
                             child: AppButton(
                               label: "Prev",
                               variant: AppButtonVariant.outlineGray,
-
                               onPressed: state.meta!.page > 1
                                   ? () {
                                       notifier.goToPage(
@@ -573,31 +395,25 @@ class _GuardianJobApplicationState
                                   : null,
                             ),
                           ),
-
                           const SizedBox(width: AppSpacing.sm),
-
                           Text(
                             "${state.meta!.page} / ${state.meta!.totalPages}",
-
                             style: AppTextStyles.labelMedium,
                           ),
-
                           const SizedBox(width: AppSpacing.sm),
-
                           Flexible(
                             child: AppButton(
                               label: "Next",
                               variant: AppButtonVariant.outlineGray,
-
                               onPressed:
                                   state.meta!.page < state.meta!.totalPages
-                                  ? () {
-                                      notifier.goToPage(
-                                        widget.jobId,
-                                        state.meta!.page + 1,
-                                      );
-                                    }
-                                  : null,
+                                      ? () {
+                                          notifier.goToPage(
+                                            widget.jobId,
+                                            state.meta!.page + 1,
+                                          );
+                                        }
+                                      : null,
                             ),
                           ),
                         ],
@@ -609,6 +425,47 @@ class _GuardianJobApplicationState
           ],
         ),
       ),
+    );
+  }
+}
+
+// ============================================================
+// LOCATION ROW — city + area only (NO full address)
+// ============================================================
+
+class _LocationRow extends StatelessWidget {
+  final String? city;
+  final String? area;
+
+  const _LocationRow({this.city, this.area});
+
+  @override
+  Widget build(BuildContext context) {
+    final parts = [area, city]
+        .where((e) => e != null && e.toString().trim().isNotEmpty)
+        .map((e) => e.toString().trim())
+        .toList();
+
+    if (parts.isEmpty) return const SizedBox.shrink();
+
+    return Row(
+      children: [
+        const Icon(
+          Icons.location_on_outlined,
+          size: 14,
+          color: AppColors.neutrals03,
+        ),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Text(
+            parts.join(', '),
+            style: AppTextStyles.labelSmall.copyWith(
+              color: AppColors.neutrals03,
+            ),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
     );
   }
 }

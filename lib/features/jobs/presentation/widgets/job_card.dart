@@ -240,7 +240,7 @@ class _JobCardState extends ConsumerState<JobCard> {
                             ? "Male"
                             : job.preferredTutorGender == "female"
                             ? "Female"
-                            : "Other",
+                            : "Any",
                       ),
                     ),
                   ),

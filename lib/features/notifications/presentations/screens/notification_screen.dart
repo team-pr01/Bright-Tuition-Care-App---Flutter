@@ -6,7 +6,6 @@ import 'package:btcclient/features/notifications/presentations/provider/notifica
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:intl/intl.dart';
 
 // ============================================================
 // TITLE COLOR CODING CONSTANTS
@@ -113,15 +112,6 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                 return _NotificationTile(
                   notification: notification,
                   onTap: () {
-                    debugPrint('════════════════════════════════════════════');
-                    debugPrint('🔔 NOTIFICATION TAPPED');
-                    debugPrint('📌 TYPE: ${notification.type}');
-                    debugPrint('📝 TITLE: ${notification.title}');
-                    debugPrint('💬 MESSAGE: ${notification.message}');
-                    debugPrint('🆔 NOTIFICATION ID: ${notification.id}');
-                    debugPrint('📅 CREATED AT: ${notification.createdAt}');
-                    debugPrint('📦 FULL NOTIFICATION OBJECT: $notification');
-                    debugPrint('════════════════════════════════════════════');
                     ref
                         .read(notificationNotifierProvider.notifier)
                         .onNotificationTap(notification);
@@ -164,18 +154,14 @@ class _EmptyNotificationView extends StatelessWidget {
                 color: AppColors.primary01,
               ),
             ),
-
             const SizedBox(height: AppSpacing.md),
-
             Text(
               "No Notifications",
               style: Theme.of(
                 context,
               ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
             ),
-
             const SizedBox(height: AppSpacing.sm),
-
             Text(
               " You have no notifications at the moment. Check back later for updates and alerts.",
               textAlign: TextAlign.center,
@@ -194,18 +180,25 @@ class _EmptyNotificationView extends StatelessWidget {
 // NOTIFICATION TILE
 // ============================================================
 
-class _NotificationTile extends StatelessWidget {
+class _NotificationTile extends StatefulWidget {
   final NotificationModel notification;
   final VoidCallback onTap;
 
   const _NotificationTile({required this.notification, required this.onTap});
+
+  @override
+  State<_NotificationTile> createState() => _NotificationTileState();
+}
+
+class _NotificationTileState extends State<_NotificationTile> {
+  bool _isExpanded = false;
 
   // ==========================================================
   // ICON
   // ==========================================================
 
   String get _iconPath {
-    switch (notification.type) {
+    switch (widget.notification.type) {
       case 'new_job_alert':
         return 'assets/icons/navigations/job-board.svg';
       case 'job_details':
@@ -220,10 +213,99 @@ class _NotificationTile extends StatelessWidget {
         return 'assets/icons/navigations/invoice.svg';
       case 'profile_verification':
         return 'assets/icons/visual/tick.svg';
-
       default:
         return 'assets/icons/operations/notification.svg';
     }
+  }
+
+  // ==========================================================
+  // MESSAGE BUILDER (inline "Read more" on line 3)
+  // ==========================================================
+
+  Widget _buildMessage(String message, TextStyle baseStyle) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final direction = Directionality.of(context);
+
+        final linkStyle = baseStyle.copyWith(
+          color: AppColors.primary01,
+          fontWeight: FontWeight.w600,
+          fontSize:12
+        );
+
+        // Measure full message at actual width
+        final fullPainter = TextPainter(
+          text: TextSpan(text: message, style: baseStyle),
+          maxLines: 3,
+          textDirection: direction,
+        )..layout(maxWidth: constraints.maxWidth);
+
+        final bool isOverflowing = fullPainter.didExceedMaxLines;
+
+        // ---- Short message OR expanded: plain text ----
+        if (_isExpanded || !isOverflowing) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                message,
+                style: baseStyle,
+              ),
+              if (_isExpanded && isOverflowing)
+                GestureDetector(
+                  onTap: () => setState(() => _isExpanded = false),
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text('Read less', style: linkStyle),
+                  ),
+                ),
+            ],
+          );
+        }
+
+        // ---- Collapsed + overflowing: 3 lines ending with "… Read more" ----
+        // Binary search for the longest prefix that fits within 3 lines
+        // together with the trailing "… Read more".
+        int low = 0;
+        int high = message.length;
+        while (low < high) {
+          final mid = (low + high + 1) ~/ 2;
+          final tp = TextPainter(
+            text: TextSpan(
+              text: '${message.substring(0, mid)}… Read more',
+              style: baseStyle,
+            ),
+            maxLines: 3,
+            textDirection: direction,
+          )..layout(maxWidth: constraints.maxWidth);
+
+          if (tp.didExceedMaxLines) {
+            high = mid - 1;
+          } else {
+            low = mid;
+          }
+        }
+        final visible = message.substring(0, low).trimRight();
+
+        return RichText(
+          maxLines: 3,
+          text: TextSpan(
+            style: baseStyle,
+            children: [
+              TextSpan(text: '$visible… '),
+              WidgetSpan(
+                alignment: PlaceholderAlignment.baseline,
+                baseline: TextBaseline.alphabetic,
+                child: GestureDetector(
+                  onTap: () => setState(() => _isExpanded = true),
+                  child: Text('Read more', style: linkStyle),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   // ==========================================================
@@ -232,18 +314,23 @@ class _NotificationTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isUnread = !notification.isRead;
-    
-    // 👈 Get the dynamic color for both text and icon
-    final titleColor = getTitleTextColor(notification.title);
+    final bool isUnread = !widget.notification.isRead;
+    final titleColor = getTitleTextColor(widget.notification.title);
+    final message = widget.notification.message;
 
-    debugPrint(notification.toString());
-    
+    final textStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: AppColors.neutrals03,
+          height: 1.35,
+        ) ??
+        const TextStyle();
+
+    debugPrint(widget.notification.toString());
+
     return Material(
       color: isUnread ? AppColors.primary03 : AppColors.neutrals01,
       borderRadius: BorderRadius.circular(AppRadius.medium),
       child: InkWell(
-        onTap: onTap,
+        onTap: widget.onTap,
         borderRadius: BorderRadius.circular(AppRadius.medium),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.sm),
@@ -254,21 +341,20 @@ class _NotificationTile extends StatelessWidget {
               // ICON + UNREAD INDICATOR
               // ==================================================
               SizedBox(
-                width: 38, // 👈 Fixed to match Container size
-                height: 38, // 👈 Fixed to match Container size
+                width: 38,
+                height: 38,
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
                     Container(
                       width: 44,
                       height: 44,
-                      padding: const EdgeInsets.all(6), // 👈 Adjusted padding
+                      padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        // 👈 Use titleColor with low opacity for background
                         color: titleColor.withOpacity(0.08),
                         borderRadius: BorderRadius.circular(AppRadius.medium),
                         border: Border.all(
-                          color: titleColor.withOpacity(0.1), // 👈 Use titleColor for border
+                          color: titleColor.withOpacity(0.1),
                           width: 1.5,
                         ),
                       ),
@@ -277,15 +363,11 @@ class _NotificationTile extends StatelessWidget {
                         width: 16,
                         height: 16,
                         colorFilter: ColorFilter.mode(
-                          titleColor, // 👈 Use titleColor for the actual icon
+                          titleColor,
                           BlendMode.srcIn,
                         ),
                       ),
                     ),
-
-                    // ==================================================
-                    // UNREAD YELLOW DOT
-                    // ==================================================
                     if (isUnread)
                       Positioned(
                         top: -3,
@@ -324,49 +406,33 @@ class _NotificationTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // ==================================================
                     // TITLE
-                    // ==================================================
                     Text(
-                      notification.title,
+                      widget.notification.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: isUnread
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                        // 👈 Apply Color coding
-                        color: titleColor,
-                      ),
+                            fontWeight:
+                                isUnread ? FontWeight.w700 : FontWeight.w500,
+                            color: titleColor,
+                          ),
                     ),
 
                     const SizedBox(height: 5),
 
-                    // ==================================================
-                    // MESSAGE
-                    // ==================================================
-                    Text(
-                      notification.message,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.neutrals03,
-                        height: 1.35,
-                      ),
-                    ),
+                    // MESSAGE with inline "Read more" / "Read less"
+                    _buildMessage(message, textStyle),
 
                     const SizedBox(height: 9),
 
-                    // ==================================================
                     // DATE
-                    // ==================================================
                     Text(
                       DateFormatter.formatNotificationTime(
-                        notification.createdAt.toString(),
+                        widget.notification.createdAt.toString(),
                       ),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.neutrals03,
-                      ),
+                            color: AppColors.neutrals03,
+                          ),
                     ),
                   ],
                 ),

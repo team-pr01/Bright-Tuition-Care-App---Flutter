@@ -11,7 +11,7 @@ class PreviewStep extends ConsumerWidget {
     final state = ref.watch(postJobProvider);
     final data = state.data;
     final notifier = ref.read(postJobProvider.notifier);
-    print(" final print ${data.address}");
+    debugPrint(" final print ${data.toString()}");
 
     /// 🔥 SECTION WIDGET
     Widget section(String title, List<Widget> children, int stepIndex) {

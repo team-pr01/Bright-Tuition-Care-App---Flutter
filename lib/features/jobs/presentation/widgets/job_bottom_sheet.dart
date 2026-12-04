@@ -553,7 +553,7 @@ class _JobCardState extends ConsumerState<JobBottomSheet> {
                                   ? "Male"
                                   : job.preferredTutorGender == "female"
                                   ? "Female"
-                                  : "Other",
+                                  : "Any",
                             ),
                           ),
                         ),
