@@ -8,7 +8,7 @@
 PRODUCT_NAME = btcclient
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.prtechsolutions.btc.btcclient
+PRODUCT_BUNDLE_IDENTIFIER = com.btc.btcclient
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.prtechsolutions.btc. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 com.btc. All rights reserved.

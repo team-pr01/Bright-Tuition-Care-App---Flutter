@@ -1,4 +1,4 @@
-package com.prtechsolutions.btc.btcclient
+package com.btc.btcclient
 
 import android.content.ContentValues
 import android.os.Build
@@ -13,7 +13,7 @@ import java.io.FileOutputStream
 
 class MainActivity : FlutterActivity() {
 
-    private val CHANNEL = "com.prtechsolutions.btc.btcclient/pdf_download"
+    private val CHANNEL = "com.btc.btcclient/pdf_download"
 
     override fun configureFlutterEngine(
         @NonNull flutterEngine: FlutterEngine

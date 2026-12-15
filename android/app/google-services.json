@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "1049754581614",
-    "project_id": "bright-tuition-care",
-    "storage_bucket": "bright-tuition-care.firebasestorage.app"
+    "project_number": "46305940062",
+    "project_id": "bright-tuition-care-bcb60",
+    "storage_bucket": "bright-tuition-care-bcb60.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1049754581614:android:a6647b7c161abab381c47f",
+        "mobilesdk_app_id": "1:46305940062:android:3de33c5904a2d17d3a1acf",
         "android_client_info": {
-          "package_name": "com.prtechsolutions.btc.btcclient"
+          "package_name": "com.btc.btcclient"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyABASOUN41EdipMtEhCfONoOJaAnhdAQAE"
+          "current_key": "AIzaSyCVCHeCpq4wZkXrLk_WTS8wy3jxc6lSqn4"
         }
       ],
       "services": {

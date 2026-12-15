@@ -10,7 +10,7 @@ class PdfService {
   PdfService._();
 
   static const MethodChannel _channel = MethodChannel(
-    'com.prtechsolutions.btc.btcclient/pdf_download',
+    'com.btc.btcclient/pdf_download',
   );
 
   // ============================================================

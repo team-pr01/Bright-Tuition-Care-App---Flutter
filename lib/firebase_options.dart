@@ -53,6 +53,6 @@ class DefaultFirebaseOptions {
     projectId: 'bright-tuition-care',
     storageBucket: 'bright-tuition-care.firebasestorage.app',
     iosClientId: 'YOUR_IOS_CLIENT_ID', // ⚠️ Only if you have iOS app
-    iosBundleId: 'com.prtechsolutions.btc.btcclient',
+    iosBundleId: 'com.btc.btcclient',
   );
 }
